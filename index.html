@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="溝通板">
+<meta name="theme-color" content="#f0f2f5">
+
+<!-- 瀏覽器分頁小圖示與 iPad 主畫面 App 圖示 -->
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
+
+<title>iPad 互動發聲溝通板</title>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --text: #102a43;
+    --slate: #334e68;
+    --border: #9fb3c8;
+    --yes: #2f6f4e;
+    --no: #9b3b3b;
+    --body-bg: #edf2f7;
+    --life-bg: #f7f4ee;
+    --med-bg: #eef4f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--text);
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 7px;
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.06s ease, filter 0.06s ease;
+  }
+  button:active {
+    transform: scale(0.96);
+    filter: brightness(0.9);
+  }
+
+  /* 1. 頂部 Logo、拼字與語句顯示列 */
+  .display-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    height: 62px;
+    flex-shrink: 0;
+  }
+
+  .app-logo {
+    width: 62px;
+    height: 62px;
+    border-radius: 10px;
+    border: 2px solid var(--slate);
+    background: var(--surface);
+    object-fit: cover;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .display-screen {
+    flex: 1;
+    background: var(--surface);
+    border: 2px solid var(--slate);
+    border-radius: 10px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .display-screen.placeholder {
+    color: #9aa5b1;
+    font-weight: 500;
+    font-size: 20px;
+  }
+
+  .action-btn {
+    padding: 0 18px;
+    border-radius: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .btn-speak { background: #2b6cb0; color: #fff; min-width: 110px; }
+  .btn-back  { background: #d9e2ec; color: var(--text); min-width: 82px; }
+  .btn-clear { background: #e2e8f0; color: #9b3b3b; min-width: 82px; }
+
+  /* 2. 對話控制列 */
+  .control-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .ctrl-btn {
+    background: var(--slate);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 8px;
+  }
+  .ctrl-btn.yes { background: var(--yes); }
+  .ctrl-btn.no  { background: var(--no); }
+
+  /* 3. 中段三大分類 */
+  .middle-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1.3;
+    min-height: 0;
+  }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    padding: 6px;
+    border: 1.5px solid #cbd2d9;
+    min-height: 0;
+  }
+
+  .cat-body { background: var(--body-bg); border-color: #9fb3c8; }
+  .cat-life { background: var(--life-bg); border-color: #c9bfa9; }
+  .cat-med  { background: var(--med-bg);  border-color: #9bb8a7; }
+
+  .cat-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate);
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .item-btn {
+    background: var(--surface);
+    border: 1.5px solid #9aa5b1;
+    border-radius: 7px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 4px;
+    line-height: 1.15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .item-btn.custom-empty {
+    border-style: dashed;
+    color: #7b8794;
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  /* 4. 底部數字與 A-Z 區 */
+  .bottom-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1.15;
+    min-height: 0;
+    padding-top: 5px;
+    border-top: 2px solid #829ab1;
+  }
+
+  .num-row {
+    display: grid;
+    grid-template-columns: 1.1fr repeat(10, 1fr);
+    gap: 5px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+
+  .num-label {
+    background: #e4e7eb;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #3e4c59;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .num-btn {
+    background: #f5f7fa;
+    border: 1.5px solid #616e7c;
+    border-radius: 7px;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .alpha-btn {
+    background: var(--surface);
+    border: 1.8px solid var(--slate);
+    border-radius: 8px;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .alpha-func {
+    grid-column: span 2;
+    background: #d9e2ec;
+    border: 1.8px solid #52606d;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .speaking {
+    box-shadow: 0 0 0 3px #4299e1;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 1. Logo、顯示與發聲控制列 -->
+  <div class="display-bar">
+    <img src="./logo.png" alt="溝通板" class="app-logo" onerror="this.style.display='none'">
+    <div id="screen" class="display-screen placeholder">點擊詞彙直接發聲，或點下方字母拼字</div>
+    <button class="action-btn btn-speak" onclick="speakBuffer()">🔊 朗讀</button>
+    <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
+    <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
+  </div>
+
+  <!-- 2. 對話控制列 -->
+  <div class="control-row">
+    <button class="ctrl-btn yes" onclick="sayPhrase('對，是的')">對 / 是</button>
+    <button class="ctrl-btn no" onclick="sayPhrase('不是，重來一次')">不是 / 重來</button>
+    <button class="ctrl-btn" onclick="sayPhrase('我還沒說完')">還沒說完</button>
+    <button class="ctrl-btn" onclick="sayPhrase('請等一下')">等一下</button>
+    <button class="ctrl-btn" onclick="sayPhrase('我累了，先休息')">我累了</button>
+    <button class="ctrl-btn" onclick="sayPhrase('沒事，不用擔心')">沒事</button>
+    <button class="ctrl-btn" onclick="sayPhrase('謝謝')">謝謝</button>
+  </div>
+
+  <!-- 3. 中段三大分類 -->
+  <div class="middle-section">
+    <div class="category cat-body">
+      <div class="cat-title">管路與身體</div>
+      <div class="cat-grid">
+        <button class="item-btn" onclick="sayPhrase('鼻胃管不舒服')">鼻胃管不適</button>
+        <button class="item-btn" onclick="sayPhrase('嘴巴乾，想沾水')">口乾 / 沾水</button>
+        <button class="item-btn" onclick="sayPhrase('有痰，想抽痰')">有痰 / 抽痰</button>
+        <button class="item-btn" onclick="sayPhrase('有點喘，想咳嗽')">喘 / 想咳嗽</button>
+        <button class="item-btn" onclick="sayPhrase('肚子餓了，或有點脹氣')">餓了 / 脹氣</button>
+        <button class="item-btn" onclick="sayPhrase('我這裡痛')">痛（指數字）</button>
+        <button class="item-btn" onclick="sayPhrase('覺得癢，或有點頭暈')">癢 / 頭暈</button>
+        <button class="item-btn custom-btn" data-slot="custom1" onclick="handleCustom(this)"></button>
+      </div>
+    </div>
+
+    <div class="category cat-life">
+      <div class="cat-title">姿勢與日常</div>
+      <div class="cat-grid">
+        <button class="item-btn" onclick="sayPhrase('請幫我調整床頭高度')">調高/低床頭</button>
+        <button class="item-btn" onclick="sayPhrase('請幫我翻身或按摩')">翻身 / 按摩</button>
+        <button class="item-btn" onclick="sayPhrase('我覺得太冷或太熱')">太冷 / 太熱</button>
+        <button class="item-btn" onclick="sayPhrase('我想上廁所或換尿布')">廁所 / 尿布</button>
+        <button class="item-btn" onclick="sayPhrase('請幫我拿眼鏡或平板')">拿眼鏡/平板</button>
+        <button class="item-btn" onclick="sayPhrase('請開關燈，或現在太吵了')">開關燈/太吵</button>
+        <button class="item-btn" onclick="sayPhrase('請幫我聯絡家人')">聯絡家人</button>
+        <button class="item-btn custom-btn" data-slot="custom2" onclick="handleCustom(this)"></button>
+      </div>
+    </div>
+
+    <div class="category cat-med">
+      <div class="cat-title">醫療與眼科</div>
+      <div class="cat-grid">
+        <button class="item-btn" onclick="sayPhrase('我想問主治醫師問題')">問主治醫師</button>
+        <button class="item-btn" onclick="sayPhrase('現在吃或打的是什麼藥')">現在什麼藥</button>
+        <button class="item-btn" onclick="sayPhrase('請問今天抽血或檢查的數據')">抽血 / 數據</button>
+        <button class="item-btn" onclick="sayPhrase('請問我的血壓和血糖多少')">血壓 / 血糖</button>
+        <button class="item-btn" onclick="sayPhrase('我的眼睛乾或模糊不舒服')">眼睛乾/模糊</button>
+        <button class="item-btn" onclick="sayPhrase('請幫我點眼藥水')">點眼藥水</button>
+        <button class="item-btn" onclick="sayPhrase('請問復健什麼時候開始')">復健時間</button>
+        <button class="item-btn custom-btn" data-slot="custom3" onclick="handleCustom(this)"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 底部數字與 A-Z -->
+  <div class="bottom-section">
+    <div class="num-row">
+      <div class="num-label">數字 /<br>疼痛度</div>
+      <button class="num-btn" onclick="appendChar('1')">1</button>
+      <button class="num-btn" onclick="appendChar('2')">2</button>
+      <button class="num-btn" onclick="appendChar('3')">3</button>
+      <button class="num-btn" onclick="appendChar('4')">4</button>
+      <button class="num-btn" onclick="appendChar('5')">5</button>
+      <button class="num-btn" onclick="appendChar('6')">6</button>
+      <button class="num-btn" onclick="appendChar('7')">7</button>
+      <button class="num-btn" onclick="appendChar('8')">8</button>
+      <button class="num-btn" onclick="appendChar('9')">9</button>
+      <button class="num-btn" onclick="appendChar('0')">0</button>
+    </div>
+
+    <div class="alpha-grid" id="alphaGrid"></div>
+  </div>
+</div>
+
+<script>
+  const screenEl = document.getElementById('screen');
+  const alphaGrid = document.getElementById('alphaGrid');
+  let buffer = '';
+  let isPhraseMode = false;
+
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  letters.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'alpha-btn';
+    btn.textContent = ch;
+    btn.onclick = () => appendChar(ch);
+    alphaGrid.appendChild(btn);
+  });
+
+  const spaceBtn = document.createElement('button');
+  spaceBtn.className = 'alpha-func';
+  spaceBtn.textContent = '空格 Space';
+  spaceBtn.onclick = () => appendChar(' ');
+  alphaGrid.appendChild(spaceBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'alpha-func';
+  delBtn.textContent = '刪除 Del';
+  delBtn.onclick = backspace;
+  alphaGrid.appendChild(delBtn);
+
+  function speak(text) {
+    if (!text || !text.trim()) return;
+    if (!('speechSynthesis' in window)) return;
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.trim());
+    const hasChinese = /[\u4e00-\u9fff]/.test(text);
+    utter.lang = hasChinese ? 'zh-TW' : 'en-US';
+    utter.rate = hasChinese ? 0.92 : 0.85;
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      const target = voices.find(v => v.lang.replace('_', '-').startsWith(utter.lang));
+      if (target) utter.voice = target;
+    }
+
+    screenEl.classList.add('speaking');
+    utter.onend = () => screenEl.classList.remove('speaking');
+    utter.onerror = () => screenEl.classList.remove('speaking');
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+
+  function updateScreen() {
+    if (!buffer) {
+      screenEl.textContent = '點擊詞彙直接發聲，或點下方字母拼字';
+      screenEl.classList.add('placeholder');
+    } else {
+      screenEl.textContent = buffer;
+      screenEl.classList.remove('placeholder');
+      screenEl.scrollLeft = screenEl.scrollWidth;
+    }
+  }
+
+  function sayPhrase(text) {
+    buffer = text;
+    isPhraseMode = true;
+    updateScreen();
+    speak(text);
+  }
+
+  function appendChar(ch) {
+    if (isPhraseMode) {
+      buffer = '';
+      isPhraseMode = false;
+    }
+    buffer += ch;
+    updateScreen();
+  }
+
+  function backspace() {
+    if (isPhraseMode) {
+      buffer = '';
+      isPhraseMode = false;
+    } else {
+      buffer = buffer.slice(0, -1);
+    }
+    updateScreen();
+  }
+
+  function clearBuffer() {
+    buffer = '';
+    isPhraseMode = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    updateScreen();
+  }
+
+  function speakBuffer() {
+    if (buffer) speak(buffer);
+  }
+
+  function initCustomButtons() {
+    document.querySelectorAll('.custom-btn').forEach(btn => {
+      const slot = btn.dataset.slot;
+      const saved = localStorage.getItem('aac_' + slot);
+      renderCustomBtn(btn, saved);
+
+      let pressTimer;
+      btn.addEventListener('touchstart', () => {
+        pressTimer = setTimeout(() => editCustom(btn), 800);
+      }, { passive: true });
+      btn.addEventListener('touchend', () => clearTimeout(pressTimer));
+      btn.addEventListener('touchmove', () => clearTimeout(pressTimer));
+    });
+  }
+
+  function renderCustomBtn(btn, text) {
+    if (text) {
+      btn.textContent = text;
+      btn.classList.remove('custom-empty');
+    } else {
+      btn.textContent = '＋ 自訂詞彙';
+      btn.classList.add('custom-empty');
+    }
+  }
+
+  function editCustom(btn) {
+    const slot = btn.dataset.slot;
+    const current = localStorage.getItem('aac_' + slot) || '';
+    const next = prompt('請輸入自訂詞彙（留白則清除）：', current);
+    if (next !== null) {
+      const trimmed = next.trim();
+      if (trimmed) {
+        localStorage.setItem('aac_' + slot, trimmed);
+      } else {
+        localStorage.removeItem('aac_' + slot);
+      }
+      renderCustomBtn(btn, trimmed);
+    }
+  }
+
+  function handleCustom(btn) {
+    const saved = localStorage.getItem('aac_' + btn.dataset.slot);
+    if (!saved) {
+      editCustom(btn);
+    } else {
+      sayPhrase(saved);
+    }
+  }
+
+  initCustomButtons();
+</script>
+</body>
+</html>
