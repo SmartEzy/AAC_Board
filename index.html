@@ -525,6 +525,15 @@
   let isPhraseMode = false;
   let isEditMode = false;
 
+  // 英文單字母標準發音對照（避免中文引擎唸「大寫」，也避免單獨 A 唸成輕音 uh）
+  const EN_LETTER_MAP = {
+    A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'e',
+    F: 'eff', G: 'gee', H: 'aitch', I: 'eye', J: 'jay',
+    K: 'kay', L: 'ell', M: 'em', N: 'en', O: 'oh',
+    P: 'pee', Q: 'cue', R: 'are', S: 'ess', T: 'tee',
+    U: 'you', V: 'vee', W: 'double you', X: 'ex', Y: 'why', Z: 'zee'
+  };
+
   // 動態產生 A-Z 與功能鍵
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   letters.forEach(ch => {
@@ -547,40 +556,66 @@
   delBtn.onclick = backspace;
   alphaGrid.appendChild(delBtn);
 
-  // 語音朗讀核心（解法二：預設中文+逐字母拼讀；asEnglishWord=true 為英文整字朗讀）
+  function pickVoice(langCode) {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+    const norm = langCode.toLowerCase();
+    return (
+      voices.find(v => v.lang.replace('_', '-').toLowerCase() === norm && v.default) ||
+      voices.find(v => v.lang.replace('_', '-').toLowerCase() === norm) ||
+      voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(norm)) ||
+      voices.find(v => v.lang.toLowerCase().startsWith(norm.split('-')[0])) ||
+      null
+    );
+  }
+
+  // 語音朗讀核心：預設模式中數交由 zh-TW、英文字母交由 en-US 逐字拼讀；asEnglishWord=true 為英文整字朗讀
   function speak(text, asEnglishWord = false, customRate = null) {
     if (!text || !text.trim()) return;
     if (!('speechSynthesis' in window)) return;
 
     window.speechSynthesis.cancel();
-    let content = text.trim();
-    const utter = new SpeechSynthesisUtterance();
+    const content = text.trim();
+    const segments = [];
 
     if (asEnglishWord) {
-      utter.text = content;
-      utter.lang = 'en-US';
-      utter.rate = customRate ?? 0.85;
+      // 英文整字模式（轉小寫避免縮寫被拆開或唸出「大寫」）
+      segments.push({ lang: 'en-US', text: content.toLowerCase(), rate: customRate ?? 0.85 });
     } else {
-      // 將相鄰英文字母或英數拆開，確保 GOT -> G、O、T，數字仍維持中文讀法
-      content = content
-        .replace(/([a-zA-Z])(?=[a-zA-Z0-9])/g, '$1、')
-        .replace(/([0-9])(?=[a-zA-Z])/g, '$1、');
-      utter.text = content;
-      utter.lang = 'zh-TW';
-      utter.rate = customRate ?? 0.9;
+      // 自動分段：英文字母逐字拼讀，中文與數字以中文唸出
+      const parts = content.match(/[a-zA-Z]+|[^a-zA-Z]+/g) || [];
+      parts.forEach(part => {
+        const trimmed = part.trim();
+        if (!trimmed) return;
+        if (/^[a-zA-Z]+$/.test(trimmed)) {
+          const spelled = trimmed
+            .toUpperCase()
+            .split('')
+            .map(ch => EN_LETTER_MAP[ch] || ch)
+            .join(', ');
+          segments.push({ lang: 'en-US', text: spelled, rate: customRate ?? 0.85 });
+        } else {
+          segments.push({ lang: 'zh-TW', text: trimmed, rate: customRate ?? 0.9 });
+        }
+      });
     }
 
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length > 0) {
-      const target = voices.find(v => v.lang.replace('_', '-').startsWith(utter.lang));
-      if (target) utter.voice = target;
-    }
+    if (!segments.length) return;
 
     screenEl.classList.add('speaking');
-    utter.onend = () => screenEl.classList.remove('speaking');
-    utter.onerror = () => screenEl.classList.remove('speaking');
+    segments.forEach((seg, idx) => {
+      const utter = new SpeechSynthesisUtterance(seg.text);
+      utter.lang = seg.lang;
+      utter.rate = seg.rate;
+      const voice = pickVoice(seg.lang);
+      if (voice) utter.voice = voice;
 
-    window.speechSynthesis.speak(utter);
+      if (idx === segments.length - 1) {
+        utter.onend = () => screenEl.classList.remove('speaking');
+        utter.onerror = () => screenEl.classList.remove('speaking');
+      }
+      window.speechSynthesis.speak(utter);
+    });
   }
 
   if ('speechSynthesis' in window) {
