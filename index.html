@@ -93,7 +93,7 @@
 
   .display-screen {
     flex: 1;
-    min-width: 150px;
+    min-width: 140px;
     background: var(--surface);
     border: 2px solid var(--slate);
     border-radius: 10px;
@@ -130,7 +130,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .icon-speaker {
+    width: 1.1em;
+    height: 1.1em;
     flex-shrink: 0;
   }
 
@@ -434,8 +441,22 @@
   <div class="display-bar">
     <img src="./logo.png" alt="溝通板" class="app-logo" onerror="this.style.display='none'">
     <div id="screen" class="display-screen placeholder">點詞彙直接發聲，或點字母拼字</div>
-    <button class="action-btn btn-speak" onclick="speakBuffer()">🔊 朗讀</button>
-    <button class="action-btn btn-en" onclick="speakEnglishWord()">English</button>
+    <button class="action-btn btn-speak" onclick="speakBuffer()">
+      <svg class="icon-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>朗讀</span>
+    </button>
+    <button class="action-btn btn-en" onclick="speakEnglishWord()">
+      <svg class="icon-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>English</span>
+    </button>
     <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
     <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
     <button id="editToggleBtn" class="action-btn btn-outline" onclick="toggleEditMode()">編輯</button>
