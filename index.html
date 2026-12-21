@@ -20,19 +20,20 @@
   }
 
   :root {
-    --bg: #f0f2f5;
+    --bg: #eef1f5;
     --surface: #ffffff;
     --text: #102a43;
     --slate: #334e68;
-    --border: #9fb3c8;
     --yes: #2f6f4e;
     --no: #9b3b3b;
     --edit: #6c5e82;
     --edit-soft: #8b7ca3;
     --edit-bg: #f6f4fa;
-    --body-bg: #edf2f7;
-    --life-bg: #f7f4ee;
-    --med-bg: #eef4f0;
+    --body-bg: #e4ebf2;
+    --life-bg: #efeae0;
+    --med-bg: #e4eee8;
+    --key-shadow: 0 1px 2px rgba(16, 42, 67, 0.12), 0 1px 0 rgba(16, 42, 67, 0.08);
+    --card-shadow: 0 1px 2px rgba(16, 42, 67, 0.07);
   }
 
   * {
@@ -59,8 +60,8 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    padding: 10px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    gap: 6px;
+    padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 7px;
   }
 
   /* 桌面主畫面 App 模式：把內容往下推離 iPadOS 頂端狀態列模糊區 */
@@ -81,7 +82,7 @@
   }
   button:active {
     transform: scale(0.96);
-    filter: brightness(0.92);
+    filter: brightness(0.94);
   }
 
   /* 1. 頂部 Logo、拼字與語句顯示列 */
@@ -97,8 +98,9 @@
     height: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 10px;
-    border: 2px solid var(--slate);
+    border: 1px solid #d4dde7;
     background: var(--surface);
+    box-shadow: var(--card-shadow);
     object-fit: cover;
     padding: 3px;
     flex-shrink: 0;
@@ -108,9 +110,10 @@
     flex: 1;
     min-width: 140px;
     background: var(--surface);
-    border: 2px solid var(--slate);
+    border: 1px solid #d4dde7;
+    box-shadow: var(--card-shadow);
     border-radius: 10px;
-    padding: 0 12px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     font-size: clamp(24px, 2.8vw, 36px);
@@ -129,7 +132,7 @@
 
   .display-screen.edit-hint {
     color: var(--edit);
-    border-color: var(--edit-soft);
+    border-color: #c5b9d6;
     background: var(--edit-bg);
     font-size: clamp(17px, 1.8vw, 22px);
     font-weight: 700;
@@ -164,22 +167,23 @@
   .btn-speak {
     background: #2b6cb0;
     color: #ffffff;
+    box-shadow: var(--card-shadow);
   }
   .btn-en {
-    background: #e6f0fa;
+    background: #e3eef9;
     color: #1e4e8c;
-    border: 1.8px solid #4a80c2;
+    border: 1px solid #b8d0eb;
   }
-  .btn-back  { background: #d9e2ec; color: var(--text); }
-  .btn-clear { background: #e2e8f0; color: #9b3b3b; }
+  .btn-back  { background: #dce4ec; color: var(--text); }
+  .btn-clear { background: #e4e9ef; color: #9b3b3b; }
 
-  /* 長按專用按鈕（編輯、列印）：透明底＋進度條 */
+  /* 長按專用按鈕（編輯、列印）：極細柔邊＋進度條 */
   .btn-outline {
     position: relative;
     overflow: hidden;
     background: transparent;
     color: var(--slate);
-    border: 1.8px solid #829ab1;
+    border: 1.2px solid #b5c4d3;
     padding: 0 10px;
     min-width: 68px;
     touch-action: none;
@@ -193,12 +197,12 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 0%;
-    background: rgba(108, 94, 130, 0.24);
+    background: rgba(108, 94, 130, 0.22);
     pointer-events: none;
     z-index: 0;
   }
   #printBtn .hold-fill {
-    background: rgba(51, 78, 104, 0.22);
+    background: rgba(51, 78, 104, 0.2);
   }
 
   .btn-stack {
@@ -219,7 +223,7 @@
   .btn-sub {
     font-size: 11px;
     font-weight: 700;
-    opacity: 0.72;
+    opacity: 0.7;
     margin-top: 2px;
     letter-spacing: 0.5px;
   }
@@ -237,7 +241,7 @@
   .control-row {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
+    gap: 6px;
     height: clamp(46px, 6.4vh, 58px);
     flex-shrink: 0;
   }
@@ -247,18 +251,19 @@
     color: #fff;
     font-size: clamp(20px, 2.2vw, 28px);
     font-weight: 800;
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 2px 4px;
     line-height: 1.1;
+    box-shadow: var(--card-shadow);
   }
   .ctrl-btn.yes { background: var(--yes); }
   .ctrl-btn.no  { background: var(--no); }
 
-  /* 3. 中段三大分類 */
+  /* 3. 中段三大分類（無外框，以柔和分色底區隔） */
   .middle-section {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    gap: 8px;
     flex: 1.3;
     min-height: 0;
   }
@@ -266,22 +271,22 @@
   .category {
     display: flex;
     flex-direction: column;
-    border-radius: 10px;
-    padding: 5px;
-    border: 1.5px solid #cbd2d9;
+    border-radius: 12px;
+    padding: 6px;
+    border: none;
     min-height: 0;
   }
 
-  .cat-body { background: var(--body-bg); border-color: #9fb3c8; }
-  .cat-life { background: var(--life-bg); border-color: #c9bfa9; }
-  .cat-med  { background: var(--med-bg);  border-color: #9bb8a7; }
+  .cat-body { background: var(--body-bg); }
+  .cat-life { background: var(--life-bg); }
+  .cat-med  { background: var(--med-bg); }
 
   .cat-title {
-    font-size: clamp(16px, 1.6vw, 20px);
+    font-size: clamp(15px, 1.5vw, 19px);
     font-weight: 800;
-    color: var(--slate);
+    color: #486581;
     text-align: center;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     letter-spacing: 1px;
     flex-shrink: 0;
   }
@@ -289,19 +294,20 @@
   .cat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
+    gap: 6px;
     flex: 1;
     min-height: 0;
   }
 
   .item-btn {
     background: var(--surface);
-    border: 1.6px solid #9aa5b1;
-    border-radius: 7px;
+    border: none;
+    box-shadow: var(--card-shadow);
+    border-radius: 8px;
     font-size: clamp(20px, 2.2vw, 28px);
     font-weight: 800;
     color: var(--text);
-    padding: 2px 3px;
+    padding: 2px 4px;
     line-height: 1.1;
     display: flex;
     align-items: center;
@@ -321,29 +327,29 @@
     outline-offset: -4px;
   }
 
-  /* 4. 底部左字母 (7x4) ＋ 右數字九宮格 (3x4) */
+  /* 4. 底部左字母 (7x4) ＋ 右數字九宮格 (3x4)：無分隔線、無硬框、微陰影鍵帽 */
   .bottom-section {
     display: grid;
     grid-template-columns: 7fr 3fr;
-    gap: 10px;
+    gap: 12px;
     flex: 1.2;
     min-height: 0;
-    padding-top: 6px;
-    border-top: 2px solid #829ab1;
+    margin-top: 3px;
   }
 
   .alpha-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-template-rows: repeat(4, 1fr);
-    gap: 5px;
+    gap: 6px;
     min-height: 0;
   }
 
   .alpha-btn {
     background: var(--surface);
-    border: 1.8px solid var(--slate);
-    border-radius: 8px;
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
     font-size: clamp(32px, 3.8vw, 48px);
     font-weight: 800;
     color: var(--text);
@@ -351,12 +357,13 @@
   }
 
   .alpha-func {
-    background: #d9e2ec;
-    border: 1.8px solid #52606d;
-    border-radius: 8px;
+    background: #dce4ec;
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
     font-size: clamp(18px, 2vw, 26px);
     font-weight: 800;
-    color: var(--text);
+    color: var(--slate);
     line-height: 1.1;
   }
 
@@ -364,14 +371,15 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(4, 1fr);
-    gap: 5px;
+    gap: 6px;
     min-height: 0;
   }
 
   .num-btn {
-    background: #f5f7fa;
-    border: 1.8px solid #616e7c;
-    border-radius: 8px;
+    background: #e2e9f0;
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
     font-size: clamp(32px, 3.8vw, 48px);
     font-weight: 800;
     color: var(--text);
@@ -383,7 +391,7 @@
   }
 
   .speaking {
-    box-shadow: 0 0 0 3px #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.55);
   }
 
   /* 匯出與列印預覽視窗 */
@@ -496,15 +504,15 @@
   .export-btn.secondary {
     background: #e6f0fa;
     color: #1e4e8c;
-    border: 1.6px solid #4a80c2;
+    border: 1.4px solid #6b96cc;
   }
   .export-btn.subtle {
     background: transparent;
     color: var(--slate);
-    border: 1.6px solid #9fb3c8;
+    border: 1.4px solid #9fb3c8;
   }
 
-  /* 列印專用樣式：隱藏頂部列與彈窗、全部無底色、黑字粗框最大化 */
+  /* 列印專用樣式：維持純白底＋銳利黑框，確保紙本清晰度 */
   @media print {
     html, body {
       background: #ffffff !important;
@@ -544,6 +552,7 @@
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
+      box-shadow: none !important;
       font-size: 18pt !important;
       border-radius: 6px;
     }
@@ -574,6 +583,7 @@
       background: transparent !important;
       color: #000000 !important;
       border: 1.5px solid #000000 !important;
+      box-shadow: none !important;
       font-size: 17.5pt !important;
       border-radius: 5px;
     }
@@ -581,6 +591,7 @@
     .bottom-section {
       border-top: 2px solid #000000 !important;
       padding-top: 5px;
+      margin-top: 0;
       gap: 10px;
     }
 
@@ -589,6 +600,7 @@
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
+      box-shadow: none !important;
       font-size: 30pt !important;
     }
 
@@ -596,6 +608,7 @@
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
+      box-shadow: none !important;
       font-size: 17pt !important;
     }
   }
@@ -1138,7 +1151,6 @@
       return;
     }
 
-    // 若使用者輸入較長句子，自動拆成兩行置中
     const mid = Math.ceil(text.length / 2);
     const line1 = text.slice(0, mid);
     const line2 = text.slice(mid);
@@ -1166,7 +1178,6 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // 純白底色
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
@@ -1243,7 +1254,6 @@
     const rowGap = 14;
     const rowH = (botH - rowGap * 3) / 4;
 
-    // 左側 A-Z
     letters.forEach((ch, idx) => {
       const row = Math.floor(idx / 7);
       const col = idx % 7;
@@ -1253,7 +1263,6 @@
       drawCellText(ctx, ch, x + keyW / 2, y + rowH / 2, keyW - 16, 92);
     });
 
-    // 左側最底排：空格、刪除
     const funcY = botY + 3 * (rowH + rowGap);
     const spaceX = M + 5 * (keyW + keyGap);
     const delX = M + 6 * (keyW + keyGap);
@@ -1264,7 +1273,6 @@
     strokeRoundRect(ctx, delX, funcY, keyW, rowH, 14, 4);
     drawCellText(ctx, '刪除', delX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
 
-    // 右側數字 1-9
     const numStartX = M + 7 * keyW + 6 * keyGap + sectionGap;
     const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
     nums.forEach((n, idx) => {
@@ -1276,7 +1284,6 @@
       drawCellText(ctx, n, x + keyW / 2, y + rowH / 2, keyW - 16, 92);
     });
 
-    // 右側最底排：寬版 0 與 小數點 .
     const zeroW = keyW * 2 + keyGap;
     strokeRoundRect(ctx, numStartX, funcY, zeroW, rowH, 14, 4);
     drawCellText(ctx, '0', numStartX + zeroW / 2, funcY + rowH / 2, zeroW - 24, 92);
