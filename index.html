@@ -27,6 +27,9 @@
     --border: #9fb3c8;
     --yes: #2f6f4e;
     --no: #9b3b3b;
+    --edit: #6c5e82;
+    --edit-soft: #8b7ca3;
+    --edit-bg: #f6f4fa;
     --body-bg: #edf2f7;
     --life-bg: #f7f4ee;
     --med-bg: #eef4f0;
@@ -125,9 +128,9 @@
   }
 
   .display-screen.edit-hint {
-    color: #b7791f;
-    border-color: #d69e2e;
-    background: #fffdf5;
+    color: var(--edit);
+    border-color: var(--edit-soft);
+    background: var(--edit-bg);
     font-size: clamp(17px, 1.8vw, 22px);
     font-weight: 700;
   }
@@ -190,12 +193,12 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 0%;
-    background: rgba(183, 121, 31, 0.28);
+    background: rgba(108, 94, 130, 0.24);
     pointer-events: none;
     z-index: 0;
   }
   #printBtn .hold-fill {
-    background: rgba(51, 78, 104, 0.24);
+    background: rgba(51, 78, 104, 0.22);
   }
 
   .btn-stack {
@@ -222,19 +225,12 @@
   }
 
   .btn-outline.editing {
-    background: #b7791f;
+    background: var(--edit);
     color: #ffffff;
-    border-color: #b7791f;
+    border-color: var(--edit);
   }
-  .btn-outline.editing .btn-sub,
-  .btn-outline.hold-ready .btn-sub {
+  .btn-outline.editing .btn-sub {
     display: none;
-  }
-
-  .btn-outline.hold-ready {
-    background: var(--slate);
-    color: #ffffff;
-    border-color: var(--slate);
   }
 
   /* 2. 對話控制列 */
@@ -314,9 +310,9 @@
     word-break: keep-all;
   }
 
-  /* 編輯模式提示外框 */
+  /* 編輯模式提示外框（莫蘭迪霧紫） */
   .edit-mode .editable-btn {
-    outline: 2.5px dashed #d69e2e;
+    outline: 2.5px dashed var(--edit-soft);
     outline-offset: -3px;
   }
 
@@ -380,7 +376,125 @@
     box-shadow: 0 0 0 3px #4299e1;
   }
 
-  /* 列印專用樣式：隱藏頂部列、全部無底色、黑字粗框最大化 */
+  /* 匯出與列印預覽視窗 */
+  .export-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 67, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 999;
+  }
+  .export-modal.open {
+    display: flex;
+  }
+
+  .export-card {
+    background: #ffffff;
+    border-radius: 14px;
+    width: min(860px, 94vw);
+    max-height: 90dvh;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 18px 40px rgba(16, 42, 67, 0.25);
+  }
+
+  .export-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .export-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .export-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #edf2f7;
+    color: var(--slate);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .export-preview-wrap {
+    flex: 1;
+    min-height: 0;
+    background: #f0f2f5;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 允許在 iPad 上長按圖片直接儲存到相簿 */
+  .export-preview-img {
+    max-width: 100%;
+    max-height: 56dvh;
+    width: auto;
+    height: auto;
+    border: 1px solid #cbd2d9;
+    border-radius: 4px;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    -webkit-touch-callout: default;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .export-note {
+    font-size: 14px;
+    color: #52606d;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .export-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 148px;
+  }
+
+  .export-btn.primary {
+    background: var(--slate);
+    color: #ffffff;
+  }
+  .export-btn.secondary {
+    background: #e6f0fa;
+    color: #1e4e8c;
+    border: 1.6px solid #4a80c2;
+  }
+  .export-btn.subtle {
+    background: transparent;
+    color: var(--slate);
+    border: 1.6px solid #9fb3c8;
+  }
+
+  /* 列印專用樣式：隱藏頂部列與彈窗、全部無底色、黑字粗框最大化 */
   @media print {
     html, body {
       background: #ffffff !important;
@@ -398,7 +512,8 @@
       background: #ffffff !important;
     }
 
-    .display-bar {
+    .display-bar,
+    .export-modal {
       display: none !important;
     }
 
@@ -599,20 +714,51 @@
   </div>
 </div>
 
+<!-- A4 橫式列印與匯出預覽視窗 -->
+<div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-label="列印與匯出">
+  <div class="export-card">
+    <div class="export-header">
+      <div class="export-title">紙本溝通板（A4 橫式）</div>
+      <button class="export-close" onclick="closeExportModal()" aria-label="關閉">✕</button>
+    </div>
+    <div class="export-preview-wrap">
+      <img id="exportPreviewImg" class="export-preview-img" alt="A4 橫式溝通板預覽">
+    </div>
+    <div class="export-note">平板可點下方按鈕直接選「列印」、存檔或傳到 LINE；也可長按上方圖片存進相簿。</div>
+    <div class="export-actions">
+      <button class="export-btn primary" onclick="exportFile('pdf')">分享 / 存 PDF</button>
+      <button class="export-btn secondary" onclick="exportFile('jpg')">分享 / 存 JPG</button>
+      <button id="nativePrintBtn" class="export-btn subtle" onclick="nativePrint()">電腦列印</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // 偵測 iPad 主畫面獨立開啟模式，補上足夠的頂端留白避開系統模糊漸層
   if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
     document.body.classList.add('standalone');
   }
 
+  const isTouchIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
   const screenEl = document.getElementById('screen');
   const alphaGrid = document.getElementById('alphaGrid');
   const editToggleBtn = document.getElementById('editToggleBtn');
   const printBtn = document.getElementById('printBtn');
+  const exportModal = document.getElementById('exportModal');
+  const exportPreviewImg = document.getElementById('exportPreviewImg');
+  const nativePrintBtn = document.getElementById('nativePrintBtn');
+
+  if (isTouchIOS) {
+    nativePrintBtn.style.display = 'none';
+  }
+
   let buffer = '';
   let isPhraseMode = false;
   let isEditMode = false;
   let hintTimer = null;
+  let cachedExport = null;
 
   // 優先挑選清亮清晰的人聲（優先使用已下載的高音質版）
   const PREFERRED_VOICES = {
@@ -773,28 +919,19 @@
   function initHoldButton(btn, options) {
     const {
       duration = 2000,
-      defaultLabel,
-      readyLabel = '',
       shortTapHint = '',
       isInstantClick = () => false,
       onInstantClick = () => {},
-      triggerOnRelease = false,
       onComplete = () => {}
     } = options;
 
     const fillEl = btn.querySelector('.hold-fill');
-    const mainEl = btn.querySelector('.btn-main');
     let timer = null;
     let holding = false;
-    let holdReady = false;
 
     function resetFill(immediate = false) {
       fillEl.style.transition = immediate ? 'none' : 'width 0.15s ease';
       fillEl.style.width = '0%';
-      btn.classList.remove('hold-ready');
-      if (readyLabel && !isInstantClick()) {
-        mainEl.textContent = defaultLabel;
-      }
     }
 
     function cancelHold() {
@@ -802,7 +939,6 @@
       clearTimeout(timer);
       timer = null;
       holding = false;
-      holdReady = false;
       resetFill(false);
     }
 
@@ -816,7 +952,6 @@
       }
 
       holding = true;
-      holdReady = false;
       fillEl.style.transition = 'none';
       fillEl.style.width = '0%';
       void fillEl.offsetWidth;
@@ -826,15 +961,9 @@
       timer = setTimeout(() => {
         timer = null;
         if (!holding) return;
-        if (triggerOnRelease) {
-          holdReady = true;
-          btn.classList.add('hold-ready');
-          if (readyLabel) mainEl.textContent = readyLabel;
-        } else {
-          holding = false;
-          resetFill(true);
-          onComplete();
-        }
+        holding = false;
+        resetFill(true);
+        onComplete();
       }, duration);
     });
 
@@ -842,18 +971,9 @@
       if (!holding) return;
       clearTimeout(timer);
       timer = null;
-
-      if (triggerOnRelease && holdReady) {
-        holding = false;
-        holdReady = false;
-        resetFill(true);
-        onComplete();
-      } else {
-        holding = false;
-        holdReady = false;
-        resetFill(false);
-        if (shortTapHint) showTempHint(shortTapHint);
-      }
+      holding = false;
+      resetFill(false);
+      if (shortTapHint) showTempHint(shortTapHint);
     });
 
     btn.addEventListener('pointerleave', cancelHold);
@@ -863,22 +983,17 @@
   // 綁定「編輯」長按 2 秒（編輯中點一下「完成」即退出）
   initHoldButton(editToggleBtn, {
     duration: 2000,
-    defaultLabel: '編輯',
     shortTapHint: '請長按「編輯」2 秒進入修改',
     isInstantClick: () => isEditMode,
     onInstantClick: () => setEditMode(false),
-    triggerOnRelease: false,
     onComplete: () => setEditMode(true)
   });
 
-  // 綁定「列印」長按 2 秒（填滿後提示「放開列印」，放開瞬間觸發以相容 iPad Safari）
+  // 綁定「列印」長按 2 秒開啟 A4 預覽與 JPG / PDF 匯出視窗
   initHoldButton(printBtn, {
     duration: 2000,
-    defaultLabel: '列印',
-    readyLabel: '放開列印',
-    shortTapHint: '請長按「列印」2 秒開啟列印',
-    triggerOnRelease: true,
-    onComplete: () => window.print()
+    shortTapHint: '請長按「列印」2 秒產生列印檔（PDF / JPG）',
+    onComplete: () => openExportModal()
   });
 
   function sayPhrase(text) {
@@ -951,7 +1066,7 @@
         }
       });
 
-      // 電腦版可直接按右鍵快速修改（方便預先編輯後列印）
+      // 電腦版可直接按右鍵快速修改
       btn.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         editButton(btn);
@@ -975,6 +1090,320 @@
         btn.textContent = defaultLabel;
       }
     }
+  }
+
+  /* =========================================================
+     離線高解析度 A4 橫式紙本渲染（同步所有編輯文字 → JPG & PDF）
+     ========================================================= */
+  function strokeRoundRect(ctx, x, y, w, h, r, lineWidth) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = '#000000';
+    ctx.stroke();
+  }
+
+  function drawCellText(ctx, text, cx, cy, maxWidth, baseSize) {
+    const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#000000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    let size = baseSize;
+    const minSingle = Math.max(26, Math.floor(baseSize * 0.62));
+    ctx.font = `800 ${size}px ${fontFamily}`;
+
+    while (ctx.measureText(text).width > maxWidth && size > minSingle) {
+      size -= 2;
+      ctx.font = `800 ${size}px ${fontFamily}`;
+    }
+
+    if (ctx.measureText(text).width <= maxWidth || text.length < 4) {
+      ctx.fillText(text, cx, cy);
+      return;
+    }
+
+    // 若使用者輸入較長句子，自動拆成兩行置中
+    const mid = Math.ceil(text.length / 2);
+    const line1 = text.slice(0, mid);
+    const line2 = text.slice(mid);
+    let twoLineSize = Math.floor(baseSize * 0.72);
+    ctx.font = `800 ${twoLineSize}px ${fontFamily}`;
+    while (
+      Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) > maxWidth &&
+      twoLineSize > 22
+    ) {
+      twoLineSize -= 2;
+      ctx.font = `800 ${twoLineSize}px ${fontFamily}`;
+    }
+    const lineGap = twoLineSize * 1.15;
+    ctx.fillText(line1, cx, cy - lineGap / 2);
+    ctx.fillText(line2, cx, cy + lineGap / 2);
+  }
+
+  function generateBoardJpeg() {
+    const W = 2480;
+    const H = 1754;
+    const M = 70;
+    const CW = W - M * 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // 純白底色
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // 1. 頂部對話控制列（7 格）
+    const ctrlBtns = Array.from(document.querySelectorAll('.control-row .ctrl-btn'));
+    const ctrlY = M;
+    const ctrlH = 165;
+    const ctrlGap = 16;
+    const ctrlW = (CW - ctrlGap * 6) / 7;
+
+    ctrlBtns.forEach((btn, i) => {
+      const x = M + i * (ctrlW + ctrlGap);
+      const lw = (btn.classList.contains('yes') || btn.classList.contains('no')) ? 6 : 4;
+      strokeRoundRect(ctx, x, ctrlY, ctrlW, ctrlH, 14, lw);
+      drawCellText(ctx, btn.textContent.trim(), x + ctrlW / 2, ctrlY + ctrlH / 2, ctrlW - 24, 54);
+    });
+
+    // 2. 中段三大分類
+    const catEls = Array.from(document.querySelectorAll('.middle-section .category'));
+    const midY = ctrlY + ctrlH + 22;
+    const midH = 705;
+    const catGap = 22;
+    const catW = (CW - catGap * 2) / 3;
+
+    catEls.forEach((catEl, cIdx) => {
+      const cx = M + cIdx * (catW + catGap);
+      strokeRoundRect(ctx, cx, midY, catW, midH, 18, 4);
+
+      const title = catEl.querySelector('.cat-title').textContent.trim();
+      const titleH = 68;
+      drawCellText(ctx, title, cx + catW / 2, midY + titleH / 2 + 2, catW - 32, 42);
+
+      // 分類標題底線
+      ctx.beginPath();
+      ctx.moveTo(cx + 16, midY + titleH);
+      ctx.lineTo(cx + catW - 16, midY + titleH);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      // 2x4 詞彙按鈕
+      const items = Array.from(catEl.querySelectorAll('.item-btn'));
+      const pad = 16;
+      const gapX = 14;
+      const gapY = 14;
+      const gridY = midY + titleH + 14;
+      const gridH = midH - titleH - 30;
+      const itemW = (catW - pad * 2 - gapX) / 2;
+      const itemH = (gridH - gapY * 3) / 4;
+
+      items.forEach((item, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const ix = cx + pad + col * (itemW + gapX);
+        const iy = gridY + row * (itemH + gapY);
+        strokeRoundRect(ctx, ix, iy, itemW, itemH, 12, 3);
+        drawCellText(ctx, item.textContent.trim(), ix + itemW / 2, iy + itemH / 2, itemW - 22, 50);
+      });
+    });
+
+    // 3. 底部區域分隔線
+    const divY = midY + midH + 22;
+    ctx.beginPath();
+    ctx.moveTo(M, divY);
+    ctx.lineTo(W - M, divY);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#000000';
+    ctx.stroke();
+
+    // 4. 數字列（1-9, 0 共 10 格）
+    const numY = divY + 18;
+    const numH = 148;
+    const keyGap = 14;
+    const keyW = (CW - keyGap * 9) / 10;
+    const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
+    nums.forEach((n, i) => {
+      const x = M + i * (keyW + keyGap);
+      strokeRoundRect(ctx, x, numY, keyW, numH, 12, 3.5);
+      drawCellText(ctx, n, x + keyW / 2, numY + numH / 2, keyW - 16, 76);
+    });
+
+    // 5. A-Z 與功能鍵（3 列 x 10 欄）
+    const alphaY = numY + numH + 18;
+    const alphaTotalH = (H - M) - alphaY;
+    const rowGap = 14;
+    const rowH = (alphaTotalH - rowGap * 2) / 3;
+
+    letters.forEach((ch, idx) => {
+      const row = Math.floor(idx / 10);
+      const col = idx % 10;
+      const x = M + col * (keyW + keyGap);
+      const y = alphaY + row * (rowH + rowGap);
+      strokeRoundRect(ctx, x, y, keyW, rowH, 14, 4);
+      drawCellText(ctx, ch, x + keyW / 2, y + rowH / 2, keyW - 16, 94);
+    });
+
+    const funcY = alphaY + 2 * (rowH + rowGap);
+    const funcW = keyW * 2 + keyGap;
+    const spaceX = M + 6 * (keyW + keyGap);
+    const delX = M + 8 * (keyW + keyGap);
+
+    strokeRoundRect(ctx, spaceX, funcY, funcW, rowH, 14, 4);
+    drawCellText(ctx, '空格 Space', spaceX + funcW / 2, funcY + rowH / 2, funcW - 24, 52);
+
+    strokeRoundRect(ctx, delX, funcY, funcW, rowH, 14, 4);
+    drawCellText(ctx, '刪除 Del', delX + funcW / 2, funcY + rowH / 2, funcW - 24, 52);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
+    return { dataUrl, width: W, height: H };
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  // 純原生封裝 A4 橫式單頁 PDF（無需外部套件）
+  function buildPdfBlobFromJpeg(jpegBytes, imgW, imgH) {
+    const enc = new TextEncoder();
+    const pageW = 841.89;
+    const pageH = 595.28;
+    const contentBytes = enc.encode(`q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`);
+
+    const chunks = [];
+    let offset = 0;
+    const offsets = [0];
+
+    function pushBytes(arr) {
+      chunks.push(arr);
+      offset += arr.length;
+    }
+    function pushStr(str) {
+      pushBytes(enc.encode(str));
+    }
+
+    pushStr('%PDF-1.4\n');
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+    offsets.push(offset);
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    offsets.push(offset);
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    offsets.push(offset);
+    pushStr(
+      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+      `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+    );
+
+    offsets.push(offset);
+    pushStr(
+      `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+    );
+    pushBytes(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+
+    offsets.push(offset);
+    pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushStr('endstream\nendobj\n');
+
+    const xrefOffset = offset;
+    pushStr(`xref\n0 ${offsets.length}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let i = 1; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+    const merged = new Uint8Array(offset);
+    let pos = 0;
+    for (const c of chunks) {
+      merged.set(c, pos);
+      pos += c.length;
+    }
+    return new Blob([merged], { type: 'application/pdf' });
+  }
+
+  function openExportModal() {
+    if (isEditMode) setEditMode(false);
+    const { dataUrl, width, height } = generateBoardJpeg();
+    const jpegBytes = dataUrlToUint8Array(dataUrl);
+    cachedExport = {
+      dataUrl,
+      jpgBlob: new Blob([jpegBytes], { type: 'image/jpeg' }),
+      pdfBlob: buildPdfBlobFromJpeg(jpegBytes, width, height)
+    };
+    exportPreviewImg.src = dataUrl;
+    exportModal.classList.add('open');
+  }
+
+  function closeExportModal() {
+    exportModal.classList.remove('open');
+  }
+
+  exportModal.addEventListener('click', (e) => {
+    if (e.target === exportModal) closeExportModal();
+  });
+
+  async function exportFile(type) {
+    if (!cachedExport) return;
+    const isPdf = type === 'pdf';
+    const blob = isPdf ? cachedExport.pdfBlob : cachedExport.jpgBlob;
+    const filename = isPdf ? '溝通板.pdf' : '溝通板.jpg';
+    const mime = isPdf ? 'application/pdf' : 'image/jpeg';
+
+    // iPad / iPhone 優先呼叫系統分享選單（可直接選「列印」、存相簿、存檔案或傳 LINE）
+    if (isTouchIOS && navigator.share && navigator.canShare) {
+      try {
+        const file = new File([blob], filename, { type: mime });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '溝通板' });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    // 電腦版或瀏覽器不支援檔案分享時，直接下載檔案
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function nativePrint() {
+    closeExportModal();
+    setTimeout(() => window.print(), 80);
   }
 
   initEditableButtons();
