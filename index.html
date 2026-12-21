@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="溝通板">
@@ -55,7 +55,8 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    /* 上方多留緩衝空間，避免被 iPadOS 頂端狀態列模糊漸層遮到按鈕 */
+    padding: max(18px, calc(env(safe-area-inset-top) + 12px)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     gap: 6px;
   }
 
@@ -75,7 +76,7 @@
     display: flex;
     align-items: stretch;
     gap: 6px;
-    height: clamp(56px, 7.5vh, 68px);
+    height: clamp(54px, 7.2vh, 66px);
     flex-shrink: 0;
   }
 
@@ -92,7 +93,7 @@
 
   .display-screen {
     flex: 1;
-    min-width: 160px;
+    min-width: 150px;
     background: var(--surface);
     border: 2px solid var(--slate);
     border-radius: 10px;
@@ -153,7 +154,7 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 5px;
-    height: clamp(50px, 7vh, 64px);
+    height: clamp(50px, 6.8vh, 62px);
     flex-shrink: 0;
   }
 
@@ -253,7 +254,7 @@
     display: grid;
     grid-template-columns: 1.15fr repeat(10, 1fr);
     gap: 5px;
-    height: clamp(48px, 6.8vh, 62px);
+    height: clamp(48px, 6.6vh, 60px);
     flex-shrink: 0;
   }
 
@@ -434,7 +435,7 @@
     <img src="./logo.png" alt="溝通板" class="app-logo" onerror="this.style.display='none'">
     <div id="screen" class="display-screen placeholder">點詞彙直接發聲，或點字母拼字</div>
     <button class="action-btn btn-speak" onclick="speakBuffer()">🔊 朗讀</button>
-    <button class="action-btn btn-en" onclick="speakEnglishWord()">英文唸</button>
+    <button class="action-btn btn-en" onclick="speakEnglishWord()">English</button>
     <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
     <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
     <button id="editToggleBtn" class="action-btn btn-outline" onclick="toggleEditMode()">編輯</button>
@@ -710,7 +711,9 @@
   }
 
   function speakEnglishWord() {
-    if (!isEditMode && buffer) speak(buffer, true);
+    if (isEditMode || !buffer) return;
+    const hasEnglish = /[a-zA-Z]/.test(buffer);
+    speak(buffer, hasEnglish);
   }
 
   // 初始化所有可編輯按鈕（包含預設中文格與 3 個空白自訂格）
