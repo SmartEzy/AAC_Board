@@ -35,6 +35,7 @@
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
@@ -131,6 +132,13 @@
     font-weight: 700;
   }
 
+  .display-screen.temp-hint {
+    color: #486581;
+    background: #f8fafc;
+    font-size: clamp(16px, 1.7vw, 21px);
+    font-weight: 700;
+  }
+
   .action-btn {
     padding: 0 12px;
     border-radius: 10px;
@@ -154,15 +162,72 @@
   .btn-en      { background: #4a6fa5; color: #fff; }
   .btn-back    { background: #d9e2ec; color: var(--text); }
   .btn-clear   { background: #e2e8f0; color: #9b3b3b; }
+
+  /* 長按專用按鈕（編輯、列印）：透明底＋進度條 */
   .btn-outline {
+    position: relative;
+    overflow: hidden;
     background: transparent;
     color: var(--slate);
     border: 1.8px solid #829ab1;
+    padding: 0 10px;
+    min-width: 68px;
+    touch-action: none;
   }
+  .btn-outline:active {
+    transform: none;
+    filter: none;
+  }
+
+  .hold-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: rgba(183, 121, 31, 0.28);
+    pointer-events: none;
+    z-index: 0;
+  }
+  #printBtn .hold-fill {
+    background: rgba(51, 78, 104, 0.24);
+  }
+
+  .btn-stack {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+  }
+
+  .btn-main {
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 800;
+  }
+
+  .btn-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.72;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
   .btn-outline.editing {
     background: #b7791f;
     color: #ffffff;
     border-color: #b7791f;
+  }
+  .btn-outline.editing .btn-sub,
+  .btn-outline.hold-ready .btn-sub {
+    display: none;
+  }
+
+  .btn-outline.hold-ready {
+    background: var(--slate);
+    color: #ffffff;
+    border-color: var(--slate);
   }
 
   /* 2. 對話控制列 */
@@ -236,6 +301,7 @@
     padding: 2px 3px;
     line-height: 1.1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
@@ -244,15 +310,25 @@
 
   .item-btn.custom-empty {
     border-style: dashed;
-    color: #7b8794;
+    color: #829ab1;
     font-weight: 600;
-    font-size: clamp(16px, 1.7vw, 22px);
+    font-size: clamp(15px, 1.55vw, 20px);
+  }
+
+  .custom-sub {
+    font-size: clamp(11px, 1vw, 13px);
+    font-weight: 500;
+    color: #9aa5b1;
+    margin-top: 2px;
   }
 
   /* 編輯模式提示外框 */
   .edit-mode .editable-btn {
     outline: 2.5px dashed #d69e2e;
     outline-offset: -3px;
+  }
+  .edit-mode .item-btn.custom-empty {
+    color: #b7791f;
   }
 
   /* 4. 底部數字與 A-Z 區 */
@@ -404,6 +480,9 @@
       border: 1.5px dashed #555555 !important;
       color: transparent !important;
     }
+    .item-btn.custom-empty * {
+      visibility: hidden !important;
+    }
 
     .bottom-section {
       border-top: 2px solid #000000 !important;
@@ -469,8 +548,20 @@
     </button>
     <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
     <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
-    <button id="editToggleBtn" class="action-btn btn-outline" onclick="toggleEditMode()">編輯</button>
-    <button class="action-btn btn-outline" onclick="window.print()">列印</button>
+    <button id="editToggleBtn" class="action-btn btn-outline">
+      <span class="hold-fill"></span>
+      <span class="btn-stack">
+        <span class="btn-main">編輯</span>
+        <span class="btn-sub">長按</span>
+      </span>
+    </button>
+    <button id="printBtn" class="action-btn btn-outline">
+      <span class="hold-fill"></span>
+      <span class="btn-stack">
+        <span class="btn-main">列印</span>
+        <span class="btn-sub">長按</span>
+      </span>
+    </button>
   </div>
 
   <!-- 2. 對話控制列 -->
@@ -558,9 +649,11 @@
   const screenEl = document.getElementById('screen');
   const alphaGrid = document.getElementById('alphaGrid');
   const editToggleBtn = document.getElementById('editToggleBtn');
+  const printBtn = document.getElementById('printBtn');
   let buffer = '';
   let isPhraseMode = false;
   let isEditMode = false;
+  let hintTimer = null;
 
   // 優先挑選清亮清晰的人聲（優先使用已下載的高音質版）
   const PREFERRED_VOICES = {
@@ -675,7 +768,22 @@
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
   }
 
+  // 頂部暫時提示（2.2 秒後自動恢復原本畫面，不覆蓋已拼文字）
+  function showTempHint(msg) {
+    clearTimeout(hintTimer);
+    screenEl.textContent = msg;
+    screenEl.classList.remove('placeholder', 'edit-hint');
+    screenEl.classList.add('temp-hint');
+    hintTimer = setTimeout(() => {
+      screenEl.classList.remove('temp-hint');
+      updateScreen();
+    }, 2200);
+  }
+
   function updateScreen() {
+    clearTimeout(hintTimer);
+    screenEl.classList.remove('temp-hint');
+
     if (isEditMode) {
       screenEl.textContent = '編輯模式：點擊下方任一中文格修改內容，改完按「完成」';
       screenEl.classList.remove('placeholder');
@@ -694,13 +802,125 @@
     }
   }
 
-  function toggleEditMode() {
-    isEditMode = !isEditMode;
+  function setEditMode(active) {
+    isEditMode = active;
     document.body.classList.toggle('edit-mode', isEditMode);
     editToggleBtn.classList.toggle('editing', isEditMode);
-    editToggleBtn.textContent = isEditMode ? '完成' : '編輯';
+    editToggleBtn.querySelector('.btn-main').textContent = isEditMode ? '完成' : '編輯';
     updateScreen();
   }
+
+  // 長按 2 秒＋進度條通用控制器
+  function initHoldButton(btn, options) {
+    const {
+      duration = 2000,
+      defaultLabel,
+      readyLabel = '',
+      shortTapHint = '',
+      isInstantClick = () => false,
+      onInstantClick = () => {},
+      triggerOnRelease = false,
+      onComplete = () => {}
+    } = options;
+
+    const fillEl = btn.querySelector('.hold-fill');
+    const mainEl = btn.querySelector('.btn-main');
+    let timer = null;
+    let holding = false;
+    let holdReady = false;
+
+    function resetFill(immediate = false) {
+      fillEl.style.transition = immediate ? 'none' : 'width 0.15s ease';
+      fillEl.style.width = '0%';
+      btn.classList.remove('hold-ready');
+      if (readyLabel && !isInstantClick()) {
+        mainEl.textContent = defaultLabel;
+      }
+    }
+
+    function cancelHold() {
+      if (!holding) return;
+      clearTimeout(timer);
+      timer = null;
+      holding = false;
+      holdReady = false;
+      resetFill(false);
+    }
+
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+
+    btn.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (isInstantClick()) {
+        onInstantClick();
+        return;
+      }
+
+      holding = true;
+      holdReady = false;
+      fillEl.style.transition = 'none';
+      fillEl.style.width = '0%';
+      void fillEl.offsetWidth; // 強制重繪以啟動過場動畫
+      fillEl.style.transition = `width ${duration}ms linear`;
+      fillEl.style.width = '100%';
+
+      timer = setTimeout(() => {
+        timer = null;
+        if (!holding) return;
+        if (triggerOnRelease) {
+          holdReady = true;
+          btn.classList.add('hold-ready');
+          if (readyLabel) mainEl.textContent = readyLabel;
+        } else {
+          holding = false;
+          resetFill(true);
+          onComplete();
+        }
+      }, duration);
+    });
+
+    btn.addEventListener('pointerup', () => {
+      if (!holding) return;
+      clearTimeout(timer);
+      timer = null;
+
+      if (triggerOnRelease && holdReady) {
+        holding = false;
+        holdReady = false;
+        resetFill(true);
+        onComplete();
+      } else {
+        holding = false;
+        holdReady = false;
+        resetFill(false);
+        if (shortTapHint) showTempHint(shortTapHint);
+      }
+    });
+
+    btn.addEventListener('pointerleave', cancelHold);
+    btn.addEventListener('pointercancel', cancelHold);
+  }
+
+  // 綁定「編輯」長按 2 秒（編輯中點一下「完成」即退出）
+  initHoldButton(editToggleBtn, {
+    duration: 2000,
+    defaultLabel: '編輯',
+    shortTapHint: '請長按「編輯」2 秒進入修改',
+    isInstantClick: () => isEditMode,
+    onInstantClick: () => setEditMode(false),
+    triggerOnRelease: false,
+    onComplete: () => setEditMode(true)
+  });
+
+  // 綁定「列印」長按 2 秒（填滿後提示「放開列印」，放開瞬間觸發以相容 iPad Safari）
+  initHoldButton(printBtn, {
+    duration: 2000,
+    defaultLabel: '列印',
+    readyLabel: '放開列印',
+    shortTapHint: '請長按「列印」2 秒開啟列印',
+    triggerOnRelease: true,
+    onComplete: () => window.print()
+  });
 
   function sayPhrase(text) {
     buffer = text;
@@ -752,7 +972,7 @@
     speak(buffer, hasEnglish);
   }
 
-  // 初始化所有可編輯按鈕（包含預設中文格與 3 個空白自訂格）
+  // 初始化所有可編輯按鈕（空白自訂格平常防誤觸，須進編輯模式才可設定）
   function initEditableButtons() {
     document.querySelectorAll('.editable-btn').forEach(btn => {
       const id = btn.dataset.id;
@@ -765,15 +985,17 @@
 
       btn.addEventListener('click', () => {
         const currentSaved = localStorage.getItem('aac_' + id);
-        if (isEditMode || (isCustom && !currentSaved)) {
+        if (isEditMode) {
           editButton(btn);
+        } else if (isCustom && !currentSaved) {
+          showTempHint('請長按右上角「編輯」2 秒設定自訂詞彙');
         } else {
           const phraseToSay = currentSaved || btn.dataset.defaultSpeech;
           if (phraseToSay) sayPhrase(phraseToSay);
         }
       });
 
-      // 電腦版可直接按右鍵快速修改
+      // 電腦版可直接按右鍵快速修改（方便預先編輯後列印）
       btn.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         editButton(btn);
@@ -787,7 +1009,7 @@
       btn.textContent = savedText;
       btn.classList.remove('custom-empty');
     } else if (isCustom) {
-      btn.textContent = '＋ 自訂詞彙';
+      btn.innerHTML = '<span>自訂詞彙</span><span class="custom-sub">長按「編輯」鈕設定</span>';
       btn.classList.add('custom-empty');
     } else {
       btn.textContent = btn.dataset.defaultLabel;
