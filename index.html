@@ -310,10 +310,15 @@
     word-break: keep-all;
   }
 
-  /* 編輯模式提示外框（莫蘭迪霧紫） */
-  .edit-mode .editable-btn {
-    outline: 2.5px dashed var(--edit-soft);
+  /* 編輯模式提示外框：中段白底用深霧紫、上排深色底用亮白虛線 */
+  .edit-mode .item-btn.editable-btn {
+    outline: 2.5px dashed var(--edit);
     outline-offset: -3px;
+  }
+
+  .edit-mode .ctrl-btn.editable-btn {
+    outline: 2.5px dashed rgba(255, 255, 255, 0.9);
+    outline-offset: -4px;
   }
 
   /* 4. 底部數字與 A-Z 區（10 欄完全對齊） */
@@ -517,7 +522,9 @@
       display: none !important;
     }
 
-    .edit-mode .editable-btn {
+    .edit-mode .editable-btn,
+    .edit-mode .item-btn.editable-btn,
+    .edit-mode .ctrl-btn.editable-btn {
       outline: none !important;
     }
 
