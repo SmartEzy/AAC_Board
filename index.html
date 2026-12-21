@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="溝通板">
-<meta name="theme-color" content="#f0f2f5">
+<meta name="theme-color" content="#eef1f5">
 
 <!-- 瀏覽器分頁小圖示與 iPad 主畫面 App 圖示 -->
 <link rel="icon" type="image/png" href="./logo.png">
@@ -29,11 +29,8 @@
     --edit: #6c5e82;
     --edit-soft: #8b7ca3;
     --edit-bg: #f6f4fa;
-    --body-bg: #e4ebf2;
-    --life-bg: #efeae0;
-    --med-bg: #e4eee8;
     --key-shadow: 0 1px 2px rgba(16, 42, 67, 0.12), 0 1px 0 rgba(16, 42, 67, 0.08);
-    --card-shadow: 0 1px 2px rgba(16, 42, 67, 0.07);
+    --card-shadow: 0 1px 2px rgba(16, 42, 67, 0.08);
   }
 
   * {
@@ -259,35 +256,32 @@
   .ctrl-btn.yes { background: var(--yes); }
   .ctrl-btn.no  { background: var(--no); }
 
-  /* 3. 中段三大分類（無外框，以柔和分色底區隔） */
+  /* 3. 中段三大分類（無外框無內距，與上下完全齊平，僅以標題與欄距區隔） */
   .middle-section {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 12px;
     flex: 1.3;
     min-height: 0;
+    margin-top: 2px;
   }
 
   .category {
     display: flex;
     flex-direction: column;
-    border-radius: 12px;
-    padding: 6px;
+    padding: 0;
+    background: transparent;
     border: none;
     min-height: 0;
   }
 
-  .cat-body { background: var(--body-bg); }
-  .cat-life { background: var(--life-bg); }
-  .cat-med  { background: var(--med-bg); }
-
   .cat-title {
-    font-size: clamp(15px, 1.5vw, 19px);
+    font-size: clamp(15px, 1.45vw, 18px);
     font-weight: 800;
-    color: #486581;
+    color: #52606d;
     text-align: center;
     margin-bottom: 5px;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     flex-shrink: 0;
   }
 
@@ -334,7 +328,7 @@
     gap: 12px;
     flex: 1.2;
     min-height: 0;
-    margin-top: 3px;
+    margin-top: 5px;
   }
 
   .alpha-grid {
@@ -361,7 +355,7 @@
     border: none;
     box-shadow: var(--key-shadow);
     border-radius: 9px;
-    font-size: clamp(18px, 2vw, 26px);
+    font-size: clamp(16px, 1.8vw, 23px);
     font-weight: 800;
     color: var(--slate);
     line-height: 1.1;
@@ -512,7 +506,7 @@
     border: 1.4px solid #9fb3c8;
   }
 
-  /* 列印專用樣式：維持純白底＋銳利黑框，確保紙本清晰度 */
+  /* 列印專用樣式：維持純白底＋銳利黑框，三區無外框左右齊平 */
   @media print {
     html, body {
       background: #ffffff !important;
@@ -562,13 +556,15 @@
       border-width: 3px !important;
     }
 
-    .category,
-    .cat-body,
-    .cat-life,
-    .cat-med {
+    .middle-section {
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .category {
       background: transparent !important;
-      border: 2px solid #000000 !important;
-      padding: 4px;
+      border: none !important;
+      padding: 0 !important;
     }
 
     .cat-title {
@@ -576,7 +572,7 @@
       font-size: 15pt !important;
       border-bottom: 1.5px solid #000000;
       padding-bottom: 2px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .item-btn {
@@ -590,8 +586,8 @@
 
     .bottom-section {
       border-top: 2px solid #000000 !important;
-      padding-top: 5px;
-      margin-top: 0;
+      padding-top: 6px;
+      margin-top: 2px;
       gap: 10px;
     }
 
@@ -609,7 +605,7 @@
       color: #000000 !important;
       border: 2px solid #000000 !important;
       box-shadow: none !important;
-      font-size: 17pt !important;
+      font-size: 16pt !important;
     }
   }
 </style>
@@ -668,7 +664,7 @@
 
   <!-- 3. 中段三大分類 -->
   <div class="middle-section">
-    <div class="category cat-body">
+    <div class="category">
       <div class="cat-title">管路與身體</div>
       <div class="cat-grid">
         <button class="item-btn editable-btn" data-id="body1" data-speech="鼻胃管不舒服">鼻胃管不適</button>
@@ -682,7 +678,7 @@
       </div>
     </div>
 
-    <div class="category cat-life">
+    <div class="category">
       <div class="cat-title">姿勢與日常</div>
       <div class="cat-grid">
         <button class="item-btn editable-btn" data-id="life1" data-speech="請幫我調整床頭高度">調高/低床頭</button>
@@ -696,7 +692,7 @@
       </div>
     </div>
 
-    <div class="category cat-med">
+    <div class="category">
       <div class="cat-title">醫療與眼科</div>
       <div class="cat-grid">
         <button class="item-btn editable-btn" data-id="med1" data-speech="我想問主治醫師問題">問主治醫師</button>
@@ -784,14 +780,14 @@
 
   // 英文單字母標準發音對照（避免唸出「大寫」，也避免單獨 A 唸成輕音 uh）
   const EN_LETTER_MAP = {
-    A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'e',
+    A: 'ey', B: 'bee', C: 'see', D: 'dee', E: 'e',
     F: 'eff', G: 'gee', H: 'aitch', I: 'eye', J: 'jay',
     K: 'kay', L: 'ell', M: 'em', N: 'en', O: 'oh',
     P: 'pee', Q: 'cue', R: 'are', S: 'ess', T: 'tee',
     U: 'you', V: 'vee', W: 'double you', X: 'ex', Y: 'why', Z: 'zee'
   };
 
-  // 動態產生左側 7x4 字母與空格／刪除鍵
+  // 動態產生左側 7x4 字母與空格／退格鍵
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   letters.forEach(ch => {
     const btn = document.createElement('button');
@@ -1111,7 +1107,7 @@
   }
 
   /* =========================================================
-     離線高解析度 A4 橫式紙本渲染（同步左字母、右數字版面 → JPG & PDF）
+     離線高解析度 A4 橫式紙本渲染（三區無外框左右齊平 → JPG & PDF）
      ========================================================= */
   function strokeRoundRect(ctx, x, y, w, h, r, lineWidth) {
     const rad = Math.min(r, w / 2, h / 2);
@@ -1195,41 +1191,38 @@
       drawCellText(ctx, btn.textContent.trim(), x + ctrlW / 2, ctrlY + ctrlH / 2, ctrlW - 24, 54);
     });
 
-    // 2. 中段三大分類
+    // 2. 中段三大分類（無外框，與上下左右齊平，以標題與底線區隔）
     const catEls = Array.from(document.querySelectorAll('.middle-section .category'));
-    const midY = ctrlY + ctrlH + 22;
-    const midH = 690;
-    const catGap = 22;
+    const midY = ctrlY + ctrlH + 24;
+    const midH = 688;
+    const catGap = 32;
     const catW = (CW - catGap * 2) / 3;
 
     catEls.forEach((catEl, cIdx) => {
       const cx = M + cIdx * (catW + catGap);
-      strokeRoundRect(ctx, cx, midY, catW, midH, 18, 4);
-
       const title = catEl.querySelector('.cat-title').textContent.trim();
-      const titleH = 68;
-      drawCellText(ctx, title, cx + catW / 2, midY + titleH / 2 + 2, catW - 32, 42);
+      const titleH = 58;
+      drawCellText(ctx, title, cx + catW / 2, midY + titleH / 2 - 2, catW - 16, 42);
 
       ctx.beginPath();
-      ctx.moveTo(cx + 16, midY + titleH);
-      ctx.lineTo(cx + catW - 16, midY + titleH);
+      ctx.moveTo(cx, midY + titleH);
+      ctx.lineTo(cx + catW, midY + titleH);
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#000000';
       ctx.stroke();
 
       const items = Array.from(catEl.querySelectorAll('.item-btn'));
-      const pad = 16;
       const gapX = 14;
       const gapY = 14;
       const gridY = midY + titleH + 14;
-      const gridH = midH - titleH - 30;
-      const itemW = (catW - pad * 2 - gapX) / 2;
+      const gridH = midH - titleH - 14;
+      const itemW = (catW - gapX) / 2;
       const itemH = (gridH - gapY * 3) / 4;
 
       items.forEach((item, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
-        const ix = cx + pad + col * (itemW + gapX);
+        const ix = cx + col * (itemW + gapX);
         const iy = gridY + row * (itemH + gapY);
         strokeRoundRect(ctx, ix, iy, itemW, itemH, 12, 3);
         drawCellText(ctx, item.textContent.trim(), ix + itemW / 2, iy + itemH / 2, itemW - 22, 50);
