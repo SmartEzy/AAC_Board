@@ -14,6 +14,11 @@
 
 <title>iPad 互動發聲溝通板</title>
 <style>
+  @page {
+    size: landscape;
+    margin: 6mm;
+  }
+
   :root {
     --bg: #f0f2f5;
     --surface: #ffffff;
@@ -42,7 +47,7 @@
     height: 100dvh;
     overflow: hidden;
     background: var(--bg);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     color: var(--text);
   }
 
@@ -50,8 +55,8 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-    gap: 7px;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 6px;
   }
 
   button {
@@ -62,26 +67,26 @@
   }
   button:active {
     transform: scale(0.96);
-    filter: brightness(0.9);
+    filter: brightness(0.92);
   }
 
   /* 1. 頂部 Logo、拼字與語句顯示列 */
   .display-bar {
     display: flex;
     align-items: stretch;
-    gap: 8px;
-    height: 62px;
+    gap: 6px;
+    height: clamp(56px, 7.5vh, 68px);
     flex-shrink: 0;
   }
 
   .app-logo {
-    width: 62px;
-    height: 62px;
+    height: 100%;
+    aspect-ratio: 1 / 1;
     border-radius: 10px;
     border: 2px solid var(--slate);
     background: var(--surface);
     object-fit: cover;
-    padding: 4px;
+    padding: 3px;
     flex-shrink: 0;
   }
 
@@ -90,10 +95,10 @@
     background: var(--surface);
     border: 2px solid var(--slate);
     border-radius: 10px;
-    padding: 0 16px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
-    font-size: 30px;
+    font-size: clamp(26px, 3vw, 38px);
     font-weight: 800;
     color: var(--text);
     overflow-x: auto;
@@ -104,13 +109,13 @@
   .display-screen.placeholder {
     color: #9aa5b1;
     font-weight: 500;
-    font-size: 20px;
+    font-size: clamp(18px, 1.9vw, 24px);
   }
 
   .action-btn {
-    padding: 0 18px;
+    padding: 0 14px;
     border-radius: 10px;
-    font-size: 19px;
+    font-size: clamp(18px, 1.8vw, 22px);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -118,25 +123,33 @@
     white-space: nowrap;
   }
 
-  .btn-speak { background: #2b6cb0; color: #fff; min-width: 110px; }
-  .btn-back  { background: #d9e2ec; color: var(--text); min-width: 82px; }
-  .btn-clear { background: #e2e8f0; color: #9b3b3b; min-width: 82px; }
+  .btn-speak { background: #2b6cb0; color: #fff; min-width: 104px; }
+  .btn-back  { background: #d9e2ec; color: var(--text); min-width: 78px; }
+  .btn-clear { background: #e2e8f0; color: #9b3b3b; min-width: 78px; }
+  .btn-print {
+    background: transparent;
+    color: var(--slate);
+    border: 1.8px solid #829ab1;
+    min-width: 76px;
+  }
 
   /* 2. 對話控制列 */
   .control-row {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-    height: 48px;
+    gap: 5px;
+    height: clamp(50px, 7vh, 64px);
     flex-shrink: 0;
   }
 
   .ctrl-btn {
     background: var(--slate);
     color: #fff;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 800;
     border-radius: 8px;
+    padding: 2px 4px;
+    line-height: 1.1;
   }
   .ctrl-btn.yes { background: var(--yes); }
   .ctrl-btn.no  { background: var(--no); }
@@ -145,8 +158,8 @@
   .middle-section {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    flex: 1.3;
+    gap: 7px;
+    flex: 1.35;
     min-height: 0;
   }
 
@@ -154,7 +167,7 @@
     display: flex;
     flex-direction: column;
     border-radius: 10px;
-    padding: 6px;
+    padding: 5px;
     border: 1.5px solid #cbd2d9;
     min-height: 0;
   }
@@ -164,11 +177,11 @@
   .cat-med  { background: var(--med-bg);  border-color: #9bb8a7; }
 
   .cat-title {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 800;
     color: var(--slate);
     text-align: center;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     letter-spacing: 1px;
     flex-shrink: 0;
   }
@@ -183,31 +196,32 @@
 
   .item-btn {
     background: var(--surface);
-    border: 1.5px solid #9aa5b1;
+    border: 1.6px solid #9aa5b1;
     border-radius: 7px;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 800;
     color: var(--text);
-    padding: 4px;
-    line-height: 1.15;
+    padding: 2px 3px;
+    line-height: 1.1;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
+    word-break: keep-all;
   }
 
   .item-btn.custom-empty {
     border-style: dashed;
     color: #7b8794;
-    font-weight: 500;
-    font-size: 15px;
+    font-weight: 600;
+    font-size: clamp(16px, 1.7vw, 22px);
   }
 
   /* 4. 底部數字與 A-Z 區 */
   .bottom-section {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     flex: 1.15;
     min-height: 0;
     padding-top: 5px;
@@ -216,17 +230,17 @@
 
   .num-row {
     display: grid;
-    grid-template-columns: 1.1fr repeat(10, 1fr);
+    grid-template-columns: 1.15fr repeat(10, 1fr);
     gap: 5px;
-    height: 46px;
+    height: clamp(48px, 6.8vh, 62px);
     flex-shrink: 0;
   }
 
   .num-label {
     background: #e4e7eb;
     border-radius: 7px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 800;
     color: #3e4c59;
     display: flex;
     align-items: center;
@@ -237,9 +251,9 @@
 
   .num-btn {
     background: #f5f7fa;
-    border: 1.5px solid #616e7c;
+    border: 1.6px solid #616e7c;
     border-radius: 7px;
-    font-size: 24px;
+    font-size: clamp(28px, 3.2vw, 40px);
     font-weight: 800;
     color: var(--text);
   }
@@ -256,9 +270,10 @@
     background: var(--surface);
     border: 1.8px solid var(--slate);
     border-radius: 8px;
-    font-size: 28px;
+    font-size: clamp(34px, 4vw, 50px);
     font-weight: 800;
     color: var(--text);
+    line-height: 1;
   }
 
   .alpha-func {
@@ -266,13 +281,123 @@
     background: #d9e2ec;
     border: 1.8px solid #52606d;
     border-radius: 8px;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: clamp(20px, 2.3vw, 28px);
+    font-weight: 800;
     color: var(--text);
   }
 
   .speaking {
     box-shadow: 0 0 0 3px #4299e1;
+  }
+
+  /* 列印專用樣式：隱藏頂部列、全部無底色、黑字粗框最大化 */
+  @media print {
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      width: 100%;
+      height: 98vh;
+      overflow: hidden;
+    }
+
+    .app {
+      height: 98vh;
+      padding: 0;
+      gap: 6px;
+      background: #ffffff !important;
+    }
+
+    .display-bar {
+      display: none !important;
+    }
+
+    .control-row {
+      height: 14mm;
+      gap: 5px;
+    }
+
+    .ctrl-btn,
+    .ctrl-btn.yes,
+    .ctrl-btn.no {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      font-size: 18pt !important;
+      border-radius: 6px;
+    }
+
+    .ctrl-btn.yes,
+    .ctrl-btn.no {
+      border-width: 3px !important;
+    }
+
+    .category,
+    .cat-body,
+    .cat-life,
+    .cat-med {
+      background: transparent !important;
+      border: 2px solid #000000 !important;
+      padding: 4px;
+    }
+
+    .cat-title {
+      color: #000000 !important;
+      font-size: 15pt !important;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 2px;
+      margin-bottom: 4px;
+    }
+
+    .item-btn {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 1.5px solid #000000 !important;
+      font-size: 17.5pt !important;
+      border-radius: 5px;
+    }
+
+    .item-btn.custom-empty {
+      background: transparent !important;
+      border: 1.5px dashed #555555 !important;
+      color: transparent !important; /* 列印時留白方便手寫 */
+    }
+
+    .bottom-section {
+      border-top: 2px solid #000000 !important;
+      padding-top: 5px;
+    }
+
+    .num-row {
+      height: 14mm;
+    }
+
+    .num-label {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 1.5px solid #000000 !important;
+      font-size: 12pt !important;
+    }
+
+    .num-btn {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 1.8px solid #000000 !important;
+      font-size: 25pt !important;
+    }
+
+    .alpha-btn {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      font-size: 32pt !important;
+    }
+
+    .alpha-func {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      font-size: 18pt !important;
+    }
   }
 </style>
 </head>
@@ -286,12 +411,13 @@
     <button class="action-btn btn-speak" onclick="speakBuffer()">🔊 朗讀</button>
     <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
     <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
+    <button class="action-btn btn-print" onclick="window.print()">列印</button>
   </div>
 
   <!-- 2. 對話控制列 -->
   <div class="control-row">
     <button class="ctrl-btn yes" onclick="sayPhrase('對，是的')">對 / 是</button>
-    <button class="ctrl-btn no" onclick="sayPhrase('不是，重來一次')">不是 / 重來</button>
+    <button class="ctrl-btn no" onclick="sayPhrase('不是，重來一次')">不是/重來</button>
     <button class="ctrl-btn" onclick="sayPhrase('我還沒說完')">還沒說完</button>
     <button class="ctrl-btn" onclick="sayPhrase('請等一下')">等一下</button>
     <button class="ctrl-btn" onclick="sayPhrase('我累了，先休息')">我累了</button>
@@ -305,11 +431,11 @@
       <div class="cat-title">管路與身體</div>
       <div class="cat-grid">
         <button class="item-btn" onclick="sayPhrase('鼻胃管不舒服')">鼻胃管不適</button>
-        <button class="item-btn" onclick="sayPhrase('嘴巴乾，想沾水')">口乾 / 沾水</button>
-        <button class="item-btn" onclick="sayPhrase('有痰，想抽痰')">有痰 / 抽痰</button>
-        <button class="item-btn" onclick="sayPhrase('有點喘，想咳嗽')">喘 / 想咳嗽</button>
-        <button class="item-btn" onclick="sayPhrase('肚子餓了，或有點脹氣')">餓了 / 脹氣</button>
-        <button class="item-btn" onclick="sayPhrase('我這裡痛')">痛（指數字）</button>
+        <button class="item-btn" onclick="sayPhrase('嘴巴乾，想沾水')">口乾/沾水</button>
+        <button class="item-btn" onclick="sayPhrase('有痰，想抽痰')">有痰/抽痰</button>
+        <button class="item-btn" onclick="sayPhrase('有點喘，想咳嗽')">喘/想咳嗽</button>
+        <button class="item-btn" onclick="sayPhrase('肚子餓了，或有點脹氣')">餓了/脹氣</button>
+        <button class="item-btn" onclick="sayPhrase('我這裡痛')">痛(指數字)</button>
         <button class="item-btn" onclick="sayPhrase('覺得癢，或有點頭暈')">癢 / 頭暈</button>
         <button class="item-btn custom-btn" data-slot="custom1" onclick="handleCustom(this)"></button>
       </div>
@@ -319,9 +445,9 @@
       <div class="cat-title">姿勢與日常</div>
       <div class="cat-grid">
         <button class="item-btn" onclick="sayPhrase('請幫我調整床頭高度')">調高/低床頭</button>
-        <button class="item-btn" onclick="sayPhrase('請幫我翻身或按摩')">翻身 / 按摩</button>
-        <button class="item-btn" onclick="sayPhrase('我覺得太冷或太熱')">太冷 / 太熱</button>
-        <button class="item-btn" onclick="sayPhrase('我想上廁所或換尿布')">廁所 / 尿布</button>
+        <button class="item-btn" onclick="sayPhrase('請幫我翻身或按摩')">翻身/按摩</button>
+        <button class="item-btn" onclick="sayPhrase('我覺得太冷或太熱')">太冷/太熱</button>
+        <button class="item-btn" onclick="sayPhrase('我想上廁所或換尿布')">廁所/尿布</button>
         <button class="item-btn" onclick="sayPhrase('請幫我拿眼鏡或平板')">拿眼鏡/平板</button>
         <button class="item-btn" onclick="sayPhrase('請開關燈，或現在太吵了')">開關燈/太吵</button>
         <button class="item-btn" onclick="sayPhrase('請幫我聯絡家人')">聯絡家人</button>
@@ -334,8 +460,8 @@
       <div class="cat-grid">
         <button class="item-btn" onclick="sayPhrase('我想問主治醫師問題')">問主治醫師</button>
         <button class="item-btn" onclick="sayPhrase('現在吃或打的是什麼藥')">現在什麼藥</button>
-        <button class="item-btn" onclick="sayPhrase('請問今天抽血或檢查的數據')">抽血 / 數據</button>
-        <button class="item-btn" onclick="sayPhrase('請問我的血壓和血糖多少')">血壓 / 血糖</button>
+        <button class="item-btn" onclick="sayPhrase('請問今天抽血或檢查的數據')">抽血/數據</button>
+        <button class="item-btn" onclick="sayPhrase('請問我的血壓和血糖多少')">血壓/血糖</button>
         <button class="item-btn" onclick="sayPhrase('我的眼睛乾或模糊不舒服')">眼睛乾/模糊</button>
         <button class="item-btn" onclick="sayPhrase('請幫我點眼藥水')">點眼藥水</button>
         <button class="item-btn" onclick="sayPhrase('請問復健什麼時候開始')">復健時間</button>
@@ -347,7 +473,7 @@
   <!-- 4. 底部數字與 A-Z -->
   <div class="bottom-section">
     <div class="num-row">
-      <div class="num-label">數字 /<br>疼痛度</div>
+      <div class="num-label">數字/<br>疼痛度</div>
       <button class="num-btn" onclick="appendChar('1')">1</button>
       <button class="num-btn" onclick="appendChar('2')">2</button>
       <button class="num-btn" onclick="appendChar('3')">3</button>
@@ -472,12 +598,19 @@
       const saved = localStorage.getItem('aac_' + slot);
       renderCustomBtn(btn, saved);
 
+      // 觸控長按 0.8 秒可修改
       let pressTimer;
       btn.addEventListener('touchstart', () => {
         pressTimer = setTimeout(() => editCustom(btn), 800);
       }, { passive: true });
       btn.addEventListener('touchend', () => clearTimeout(pressTimer));
       btn.addEventListener('touchmove', () => clearTimeout(pressTimer));
+
+      // 電腦版按右鍵也可修改（方便先輸入常用詞再列印）
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        editCustom(btn);
+      });
     });
   }
 
