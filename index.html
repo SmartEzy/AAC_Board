@@ -158,10 +158,17 @@
     flex-shrink: 0;
   }
 
-  .btn-speak   { background: #2b6cb0; color: #fff; }
-  .btn-en      { background: #4a6fa5; color: #fff; }
-  .btn-back    { background: #d9e2ec; color: var(--text); }
-  .btn-clear   { background: #e2e8f0; color: #9b3b3b; }
+  .btn-speak {
+    background: #2b6cb0;
+    color: #ffffff;
+  }
+  .btn-en {
+    background: #e6f0fa;
+    color: #1e4e8c;
+    border: 1.8px solid #4a80c2;
+  }
+  .btn-back  { background: #d9e2ec; color: var(--text); }
+  .btn-clear { background: #e2e8f0; color: #9b3b3b; }
 
   /* 長按專用按鈕（編輯、列印）：透明底＋進度條 */
   .btn-outline {
@@ -301,25 +308,10 @@
     padding: 2px 3px;
     line-height: 1.1;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
     word-break: keep-all;
-  }
-
-  .item-btn.custom-empty {
-    border-style: dashed;
-    color: #829ab1;
-    font-weight: 600;
-    font-size: clamp(15px, 1.55vw, 20px);
-  }
-
-  .custom-sub {
-    font-size: clamp(11px, 1vw, 13px);
-    font-weight: 500;
-    color: #9aa5b1;
-    margin-top: 2px;
   }
 
   /* 編輯模式提示外框 */
@@ -327,11 +319,8 @@
     outline: 2.5px dashed #d69e2e;
     outline-offset: -3px;
   }
-  .edit-mode .item-btn.custom-empty {
-    color: #b7791f;
-  }
 
-  /* 4. 底部數字與 A-Z 區 */
+  /* 4. 底部數字與 A-Z 區（10 欄完全對齊） */
   .bottom-section {
     display: flex;
     flex-direction: column;
@@ -344,23 +333,10 @@
 
   .num-row {
     display: grid;
-    grid-template-columns: 1.15fr repeat(10, 1fr);
+    grid-template-columns: repeat(10, 1fr);
     gap: 5px;
     height: clamp(46px, 6.2vh, 58px);
     flex-shrink: 0;
-  }
-
-  .num-label {
-    background: #e4e7eb;
-    border-radius: 7px;
-    font-size: clamp(15px, 1.5vw, 19px);
-    font-weight: 800;
-    color: #3e4c59;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    line-height: 1.15;
   }
 
   .num-btn {
@@ -475,15 +451,6 @@
       border-radius: 5px;
     }
 
-    .item-btn.custom-empty {
-      background: transparent !important;
-      border: 1.5px dashed #555555 !important;
-      color: transparent !important;
-    }
-    .item-btn.custom-empty * {
-      visibility: hidden !important;
-    }
-
     .bottom-section {
       border-top: 2px solid #000000 !important;
       padding-top: 5px;
@@ -491,13 +458,6 @@
 
     .num-row {
       height: 14mm;
-    }
-
-    .num-label {
-      background: transparent !important;
-      color: #000000 !important;
-      border: 1.5px solid #000000 !important;
-      font-size: 12pt !important;
     }
 
     .num-btn {
@@ -585,9 +545,9 @@
         <button class="item-btn editable-btn" data-id="body3" data-speech="有痰，想抽痰">有痰/抽痰</button>
         <button class="item-btn editable-btn" data-id="body4" data-speech="有點喘，想咳嗽">喘/想咳嗽</button>
         <button class="item-btn editable-btn" data-id="body5" data-speech="肚子餓了，或有點脹氣">餓了/脹氣</button>
-        <button class="item-btn editable-btn" data-id="body6" data-speech="我這裡痛">痛(指數字)</button>
+        <button class="item-btn editable-btn" data-id="body6" data-speech="我這裡痛">痛</button>
         <button class="item-btn editable-btn" data-id="body7" data-speech="覺得癢，或有點頭暈">癢 / 頭暈</button>
-        <button class="item-btn editable-btn" data-id="custom1" data-custom="true"></button>
+        <button class="item-btn editable-btn" data-id="body8" data-speech="我覺得噁心，有點想吐">噁心/想吐</button>
       </div>
     </div>
 
@@ -601,7 +561,7 @@
         <button class="item-btn editable-btn" data-id="life5" data-speech="請幫我拿眼鏡或平板">拿眼鏡/平板</button>
         <button class="item-btn editable-btn" data-id="life6" data-speech="請開關燈，或現在太吵了">開關燈/太吵</button>
         <button class="item-btn editable-btn" data-id="life7" data-speech="請幫我聯絡家人">聯絡家人</button>
-        <button class="item-btn editable-btn" data-id="custom2" data-custom="true"></button>
+        <button class="item-btn editable-btn" data-id="life8" data-speech="請幫我擦臉或擦汗">擦臉/擦汗</button>
       </div>
     </div>
 
@@ -615,7 +575,7 @@
         <button class="item-btn editable-btn" data-id="med5" data-speech="我的眼睛乾或模糊不舒服">眼睛乾/模糊</button>
         <button class="item-btn editable-btn" data-id="med6" data-speech="請幫我點眼藥水">點眼藥水</button>
         <button class="item-btn editable-btn" data-id="med7" data-speech="請問復健什麼時候開始">復健時間</button>
-        <button class="item-btn editable-btn" data-id="custom3" data-custom="true"></button>
+        <button class="item-btn editable-btn" data-id="med8" data-speech="請幫我叫護理師過來">叫護理師</button>
       </div>
     </div>
   </div>
@@ -623,7 +583,6 @@
   <!-- 4. 底部數字與 A-Z -->
   <div class="bottom-section">
     <div class="num-row">
-      <div class="num-label">數字/<br>疼痛度</div>
       <button class="num-btn" onclick="appendChar('1')">1</button>
       <button class="num-btn" onclick="appendChar('2')">2</button>
       <button class="num-btn" onclick="appendChar('3')">3</button>
@@ -860,7 +819,7 @@
       holdReady = false;
       fillEl.style.transition = 'none';
       fillEl.style.width = '0%';
-      void fillEl.offsetWidth; // 強制重繪以啟動過場動畫
+      void fillEl.offsetWidth;
       fillEl.style.transition = `width ${duration}ms linear`;
       fillEl.style.width = '100%';
 
@@ -972,24 +931,21 @@
     speak(buffer, hasEnglish);
   }
 
-  // 初始化所有可編輯按鈕（空白自訂格平常防誤觸，須進編輯模式才可設定）
+  // 初始化所有可編輯按鈕（全部 31 格皆可修改，清空即恢復預設）
   function initEditableButtons() {
     document.querySelectorAll('.editable-btn').forEach(btn => {
       const id = btn.dataset.id;
-      const isCustom = btn.dataset.custom === 'true';
-      btn.dataset.defaultLabel = isCustom ? '' : btn.textContent.trim();
-      btn.dataset.defaultSpeech = isCustom ? '' : (btn.dataset.speech || btn.textContent.trim());
+      btn.dataset.defaultLabel = btn.textContent.trim();
+      btn.dataset.defaultSpeech = btn.dataset.speech || btn.textContent.trim();
 
       const saved = localStorage.getItem('aac_' + id);
-      renderEditableBtn(btn, saved);
+      btn.textContent = saved || btn.dataset.defaultLabel;
 
       btn.addEventListener('click', () => {
-        const currentSaved = localStorage.getItem('aac_' + id);
         if (isEditMode) {
           editButton(btn);
-        } else if (isCustom && !currentSaved) {
-          showTempHint('請長按右上角「編輯」2 秒設定自訂詞彙');
         } else {
+          const currentSaved = localStorage.getItem('aac_' + id);
           const phraseToSay = currentSaved || btn.dataset.defaultSpeech;
           if (phraseToSay) sayPhrase(phraseToSay);
         }
@@ -1003,39 +959,20 @@
     });
   }
 
-  function renderEditableBtn(btn, savedText) {
-    const isCustom = btn.dataset.custom === 'true';
-    if (savedText) {
-      btn.textContent = savedText;
-      btn.classList.remove('custom-empty');
-    } else if (isCustom) {
-      btn.innerHTML = '<span>自訂詞彙</span><span class="custom-sub">長按「編輯」鈕設定</span>';
-      btn.classList.add('custom-empty');
-    } else {
-      btn.textContent = btn.dataset.defaultLabel;
-      btn.classList.remove('custom-empty');
-    }
-  }
-
   function editButton(btn) {
     const id = btn.dataset.id;
-    const isCustom = btn.dataset.custom === 'true';
     const defaultLabel = btn.dataset.defaultLabel;
     const currentText = localStorage.getItem('aac_' + id) ?? defaultLabel;
 
-    const msg = isCustom
-      ? '請輸入自訂詞彙（留白並按確定則清除）：'
-      : `請修改此格文字（清空並按確定可恢復預設「${defaultLabel}」）：`;
-
-    const next = prompt(msg, currentText);
+    const next = prompt(`請修改此格文字（清空並按確定可恢復預設「${defaultLabel}」）：`, currentText);
     if (next !== null) {
       const trimmed = next.trim();
       if (trimmed && trimmed !== defaultLabel) {
         localStorage.setItem('aac_' + id, trimmed);
-        renderEditableBtn(btn, trimmed);
+        btn.textContent = trimmed;
       } else {
         localStorage.removeItem('aac_' + id);
-        renderEditableBtn(btn, null);
+        btn.textContent = defaultLabel;
       }
     }
   }
