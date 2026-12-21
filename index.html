@@ -55,9 +55,18 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    /* 上方多留緩衝空間，避免被 iPadOS 頂端狀態列模糊漸層遮到按鈕 */
-    padding: max(18px, calc(env(safe-area-inset-top) + 12px)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    padding: 10px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     gap: 6px;
+  }
+
+  /* 桌面主畫面 App 模式：把內容往下推離 iPadOS 頂端狀態列模糊區 */
+  @media (display-mode: standalone) {
+    .app {
+      padding-top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    }
+  }
+  body.standalone .app {
+    padding-top: max(54px, calc(env(safe-area-inset-top) + 46px));
   }
 
   button {
@@ -76,7 +85,7 @@
     display: flex;
     align-items: stretch;
     gap: 6px;
-    height: clamp(54px, 7.2vh, 66px);
+    height: clamp(50px, 6.8vh, 62px);
     flex-shrink: 0;
   }
 
@@ -161,7 +170,7 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 5px;
-    height: clamp(50px, 6.8vh, 62px);
+    height: clamp(46px, 6.4vh, 58px);
     flex-shrink: 0;
   }
 
@@ -261,7 +270,7 @@
     display: grid;
     grid-template-columns: 1.15fr repeat(10, 1fr);
     gap: 5px;
-    height: clamp(48px, 6.6vh, 60px);
+    height: clamp(46px, 6.2vh, 58px);
     flex-shrink: 0;
   }
 
@@ -329,9 +338,10 @@
       overflow: hidden;
     }
 
-    .app {
+    .app,
+    body.standalone .app {
       height: 98vh;
-      padding: 0;
+      padding: 0 !important;
       gap: 6px;
       background: #ffffff !important;
     }
@@ -540,6 +550,11 @@
 </div>
 
 <script>
+  // 偵測 iPad 主畫面獨立開啟模式，補上足夠的頂端留白避開系統模糊漸層
+  if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    document.body.classList.add('standalone');
+  }
+
   const screenEl = document.getElementById('screen');
   const alphaGrid = document.getElementById('alphaGrid');
   const editToggleBtn = document.getElementById('editToggleBtn');
