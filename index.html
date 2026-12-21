@@ -809,7 +809,7 @@
 
   const delBtn = document.createElement('button');
   delBtn.className = 'alpha-func';
-  delBtn.textContent = '刪除';
+  delBtn.textContent = '⌫ 退格';
   delBtn.onclick = backspace;
   alphaGrid.appendChild(delBtn);
 
@@ -1271,7 +1271,7 @@
     drawCellText(ctx, '空格', spaceX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
 
     strokeRoundRect(ctx, delX, funcY, keyW, rowH, 14, 4);
-    drawCellText(ctx, '刪除', delX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
+    drawCellText(ctx, '退格', delX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
 
     const numStartX = M + 7 * keyW + 6 * keyGap + sectionGap;
     const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
