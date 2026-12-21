@@ -525,7 +525,13 @@
   let isPhraseMode = false;
   let isEditMode = false;
 
-  // 英文單字母標準發音對照（避免中文引擎唸「大寫」，也避免單獨 A 唸成輕音 uh）
+  // 優先挑選清亮清晰的人聲（優先使用已下載的高音質版）
+  const PREFERRED_VOICES = {
+    'en-US': ['Samantha', 'Ava', 'Nicky', 'Zoe', 'Allison', 'Victoria', 'Google US English', 'Aria', 'Jenny'],
+    'zh-TW': ['Meijia', '美佳', 'Yating', 'HanHan', 'Google 國語']
+  };
+
+  // 英文單字母標準發音對照（避免唸出「大寫」，也避免單獨 A 唸成輕音 uh）
   const EN_LETTER_MAP = {
     A: 'ay', B: 'bee', C: 'see', D: 'dee', E: 'e',
     F: 'eff', G: 'gee', H: 'aitch', I: 'eye', J: 'jay',
@@ -559,17 +565,28 @@
   function pickVoice(langCode) {
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
+
     const norm = langCode.toLowerCase();
-    return (
-      voices.find(v => v.lang.replace('_', '-').toLowerCase() === norm && v.default) ||
-      voices.find(v => v.lang.replace('_', '-').toLowerCase() === norm) ||
-      voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(norm)) ||
-      voices.find(v => v.lang.toLowerCase().startsWith(norm.split('-')[0])) ||
-      null
+    const langVoices = voices.filter(v =>
+      v.lang.replace('_', '-').toLowerCase().startsWith(norm)
     );
+    const pool = langVoices.length ? langVoices : voices;
+    const prefs = PREFERRED_VOICES[langCode] || [];
+
+    for (const name of prefs) {
+      const enhanced = pool.find(v =>
+        v.name.includes(name) && /enhanced|premium|natural/i.test(v.name)
+      );
+      if (enhanced) return enhanced;
+
+      const standard = pool.find(v => v.name.includes(name));
+      if (standard) return standard;
+    }
+
+    return langVoices.find(v => v.default) || langVoices[0] || null;
   }
 
-  // 語音朗讀核心：預設模式中數交由 zh-TW、英文字母交由 en-US 逐字拼讀；asEnglishWord=true 為英文整字朗讀
+  // 語音朗讀核心：預設模式中數由 zh-TW、英文字母由清亮 en-US 逐字拼讀；asEnglishWord=true 為英文整字朗讀
   function speak(text, asEnglishWord = false, customRate = null) {
     if (!text || !text.trim()) return;
     if (!('speechSynthesis' in window)) return;
@@ -579,10 +596,8 @@
     const segments = [];
 
     if (asEnglishWord) {
-      // 英文整字模式（轉小寫避免縮寫被拆開或唸出「大寫」）
-      segments.push({ lang: 'en-US', text: content.toLowerCase(), rate: customRate ?? 0.85 });
+      segments.push({ lang: 'en-US', text: content.toLowerCase(), rate: customRate ?? 0.95, pitch: 1.08 });
     } else {
-      // 自動分段：英文字母逐字拼讀，中文與數字以中文唸出
       const parts = content.match(/[a-zA-Z]+|[^a-zA-Z]+/g) || [];
       parts.forEach(part => {
         const trimmed = part.trim();
@@ -593,9 +608,9 @@
             .split('')
             .map(ch => EN_LETTER_MAP[ch] || ch)
             .join(', ');
-          segments.push({ lang: 'en-US', text: spelled, rate: customRate ?? 0.85 });
+          segments.push({ lang: 'en-US', text: spelled, rate: customRate ?? 0.95, pitch: 1.08 });
         } else {
-          segments.push({ lang: 'zh-TW', text: trimmed, rate: customRate ?? 0.9 });
+          segments.push({ lang: 'zh-TW', text: trimmed, rate: customRate ?? 0.92, pitch: 1.0 });
         }
       });
     }
@@ -607,6 +622,7 @@
       const utter = new SpeechSynthesisUtterance(seg.text);
       utter.lang = seg.lang;
       utter.rate = seg.rate;
+      utter.pitch = seg.pitch;
       const voice = pickVoice(seg.lang);
       if (voice) utter.voice = voice;
 
