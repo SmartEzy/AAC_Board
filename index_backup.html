@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="溝通板">
+<meta name="theme-color" content="#eef1f5">
+
+<!-- 瀏覽器分頁小圖示與 iPad 主畫面 App 圖示 -->
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
+
+<title>iPad 互動發聲溝通板</title>
+<style>
+  @page {
+    size: landscape;
+    margin: 6mm;
+  }
+
+  :root {
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --text: #102a43;
+    --slate: #334e68;
+    --yes: #2f6f4e;
+    --no: #9b3b3b;
+    --edit: #6c5e82;
+    --edit-soft: #8b7ca3;
+    --edit-bg: #f6f4fa;
+    --key-shadow: 0 1px 2px rgba(16, 42, 67, 0.12), 0 1px 0 rgba(16, 42, 67, 0.08);
+    --card-shadow: 0 1px 2px rgba(16, 42, 67, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: var(--text);
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 10px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 7px;
+  }
+
+  /* 桌面主畫面 App 模式：把內容往下推離 iPadOS 頂端狀態列模糊區 */
+  @media (display-mode: standalone) {
+    .app {
+      padding-top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    }
+  }
+  body.standalone .app {
+    padding-top: max(54px, calc(env(safe-area-inset-top) + 46px));
+  }
+
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.06s ease, filter 0.06s ease;
+  }
+  button:active {
+    transform: scale(0.96);
+    filter: brightness(0.94);
+  }
+
+  /* 1. 頂部 Logo、拼字與語句顯示列 */
+  .display-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    height: clamp(50px, 6.8vh, 62px);
+    flex-shrink: 0;
+  }
+
+  .app-logo {
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1px solid #d4dde7;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    object-fit: cover;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .display-screen {
+    flex: 1;
+    min-width: 140px;
+    background: var(--surface);
+    border: 1px solid #d4dde7;
+    box-shadow: var(--card-shadow);
+    border-radius: 10px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    font-size: clamp(24px, 2.8vw, 36px);
+    font-weight: 800;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .display-screen.placeholder {
+    color: #9aa5b1;
+    font-weight: 500;
+    font-size: clamp(16px, 1.7vw, 22px);
+  }
+
+  .display-screen.edit-hint {
+    color: var(--edit);
+    border-color: #c5b9d6;
+    background: var(--edit-bg);
+    font-size: clamp(17px, 1.8vw, 22px);
+    font-weight: 700;
+  }
+
+  .display-screen.temp-hint {
+    color: #486581;
+    background: #f8fafc;
+    font-size: clamp(16px, 1.7vw, 21px);
+    font-weight: 700;
+  }
+
+  .action-btn {
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .icon-speaker {
+    width: 1.1em;
+    height: 1.1em;
+    flex-shrink: 0;
+  }
+
+  .btn-speak {
+    background: #2b6cb0;
+    color: #ffffff;
+    box-shadow: var(--card-shadow);
+  }
+  .btn-en {
+    background: #e3eef9;
+    color: #1e4e8c;
+    border: 1px solid #b8d0eb;
+  }
+  .btn-back  { background: #dce4ec; color: var(--text); }
+  .btn-clear { background: #e4e9ef; color: #9b3b3b; }
+
+  /* 長按專用按鈕（編輯、列印）：極細柔邊＋進度條 */
+  .btn-outline {
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    color: var(--slate);
+    border: 1.2px solid #b5c4d3;
+    padding: 0 10px;
+    min-width: 68px;
+    touch-action: none;
+  }
+  .btn-outline:active {
+    transform: none;
+    filter: none;
+  }
+
+  .hold-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: rgba(108, 94, 130, 0.22);
+    pointer-events: none;
+    z-index: 0;
+  }
+  #printBtn .hold-fill {
+    background: rgba(51, 78, 104, 0.2);
+  }
+
+  .btn-stack {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+  }
+
+  .btn-main {
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 800;
+  }
+
+  .btn-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.7;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-outline.editing {
+    background: var(--edit);
+    color: #ffffff;
+    border-color: var(--edit);
+  }
+  .btn-outline.editing .btn-sub {
+    display: none;
+  }
+
+  /* 2. 對話控制列 */
+  .control-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    height: clamp(46px, 6.4vh, 58px);
+    flex-shrink: 0;
+  }
+
+  .ctrl-btn {
+    background: var(--slate);
+    color: #fff;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 800;
+    border-radius: 9px;
+    padding: 2px 4px;
+    line-height: 1.1;
+    box-shadow: var(--card-shadow);
+  }
+  .ctrl-btn.yes { background: var(--yes); }
+  .ctrl-btn.no  { background: var(--no); }
+
+  /* 3. 中段三大分類（無外框無內距，與上下完全齊平，僅以標題與欄距區隔） */
+  .middle-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex: 1.3;
+    min-height: 0;
+    margin-top: 2px;
+  }
+
+  .category {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: transparent;
+    border: none;
+    min-height: 0;
+  }
+
+  .cat-title {
+    font-size: clamp(15px, 1.45vw, 18px);
+    font-weight: 800;
+    color: #52606d;
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: 1.5px;
+    flex-shrink: 0;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .item-btn {
+    background: var(--surface);
+    border: none;
+    box-shadow: var(--card-shadow);
+    border-radius: 8px;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 800;
+    color: var(--text);
+    padding: 2px 4px;
+    line-height: 1.1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  /* 編輯模式提示外框：中段白底用深霧紫、上排深色底用亮白虛線 */
+  .edit-mode .item-btn.editable-btn {
+    outline: 2.5px dashed var(--edit);
+    outline-offset: -3px;
+  }
+
+  .edit-mode .ctrl-btn.editable-btn {
+    outline: 2.5px dashed rgba(255, 255, 255, 0.9);
+    outline-offset: -4px;
+  }
+
+  /* 4. 底部左字母 (7x4) ＋ 右數字九宮格 (3x4)：無分隔線、無硬框、微陰影鍵帽 */
+  .bottom-section {
+    display: grid;
+    grid-template-columns: 7fr 3fr;
+    gap: 12px;
+    flex: 1.2;
+    min-height: 0;
+    margin-top: 5px;
+  }
+
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .alpha-btn {
+    background: var(--surface);
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
+    font-size: clamp(32px, 3.8vw, 48px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .alpha-func {
+    background: #dce4ec;
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
+    font-size: clamp(16px, 1.8vw, 23px);
+    font-weight: 800;
+    color: var(--slate);
+    line-height: 1.1;
+  }
+
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .num-btn {
+    background: #e2e9f0;
+    border: none;
+    box-shadow: var(--key-shadow);
+    border-radius: 9px;
+    font-size: clamp(32px, 3.8vw, 48px);
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .num-btn.zero {
+    grid-column: span 2;
+  }
+
+  .speaking {
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.55);
+  }
+
+  /* 匯出與列印預覽視窗 */
+  .export-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 67, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 999;
+  }
+  .export-modal.open {
+    display: flex;
+  }
+
+  .export-card {
+    background: #ffffff;
+    border-radius: 14px;
+    width: min(860px, 94vw);
+    max-height: 90dvh;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 18px 40px rgba(16, 42, 67, 0.25);
+  }
+
+  .export-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .export-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .export-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #edf2f7;
+    color: var(--slate);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .export-preview-wrap {
+    flex: 1;
+    min-height: 0;
+    background: #f0f2f5;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 允許在 iPad 上長按圖片直接儲存到相簿 */
+  .export-preview-img {
+    max-width: 100%;
+    max-height: 56dvh;
+    width: auto;
+    height: auto;
+    border: 1px solid #cbd2d9;
+    border-radius: 4px;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    -webkit-touch-callout: default;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .export-note {
+    font-size: 14px;
+    color: #52606d;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .export-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 148px;
+  }
+
+  .export-btn.primary {
+    background: var(--slate);
+    color: #ffffff;
+  }
+  .export-btn.secondary {
+    background: #e6f0fa;
+    color: #1e4e8c;
+    border: 1.4px solid #6b96cc;
+  }
+  .export-btn.subtle {
+    background: transparent;
+    color: var(--slate);
+    border: 1.4px solid #9fb3c8;
+  }
+
+  /* 列印專用樣式：維持純白底＋銳利黑框，三區無外框左右齊平 */
+  @media print {
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      width: 100%;
+      height: 98vh;
+      overflow: hidden;
+    }
+
+    .app,
+    body.standalone .app {
+      height: 98vh;
+      padding: 0 !important;
+      gap: 6px;
+      background: #ffffff !important;
+    }
+
+    .display-bar,
+    .export-modal {
+      display: none !important;
+    }
+
+    .edit-mode .editable-btn,
+    .edit-mode .item-btn.editable-btn,
+    .edit-mode .ctrl-btn.editable-btn {
+      outline: none !important;
+    }
+
+    .control-row {
+      height: 14mm;
+      gap: 5px;
+    }
+
+    .ctrl-btn,
+    .ctrl-btn.yes,
+    .ctrl-btn.no {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      font-size: 18pt !important;
+      border-radius: 6px;
+    }
+
+    .ctrl-btn.yes,
+    .ctrl-btn.no {
+      border-width: 3px !important;
+    }
+
+    .middle-section {
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .category {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    .cat-title {
+      color: #000000 !important;
+      font-size: 15pt !important;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 2px;
+      margin-bottom: 5px;
+    }
+
+    .item-btn {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 1.5px solid #000000 !important;
+      box-shadow: none !important;
+      font-size: 17.5pt !important;
+      border-radius: 5px;
+    }
+
+    .bottom-section {
+      border-top: 2px solid #000000 !important;
+      padding-top: 6px;
+      margin-top: 2px;
+      gap: 10px;
+    }
+
+    .alpha-btn,
+    .num-btn {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      font-size: 30pt !important;
+    }
+
+    .alpha-func {
+      background: transparent !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      font-size: 16pt !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 1. Logo、顯示與發聲控制列 -->
+  <div class="display-bar">
+    <img src="./logo.png" alt="溝通板" class="app-logo" onerror="this.style.display='none'">
+    <div id="screen" class="display-screen placeholder">點詞彙直接發聲，或點字母拼字</div>
+    <button class="action-btn btn-speak" onclick="speakBuffer()">
+      <svg class="icon-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>朗讀</span>
+    </button>
+    <button class="action-btn btn-en" onclick="speakEnglishWord()">
+      <svg class="icon-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>English</span>
+    </button>
+    <button class="action-btn btn-back" onclick="backspace()">⌫ 退格</button>
+    <button class="action-btn btn-clear" onclick="clearBuffer()">✕ 清除</button>
+    <button id="editToggleBtn" class="action-btn btn-outline">
+      <span class="hold-fill"></span>
+      <span class="btn-stack">
+        <span class="btn-main">編輯</span>
+        <span class="btn-sub">長按</span>
+      </span>
+    </button>
+    <button id="printBtn" class="action-btn btn-outline">
+      <span class="hold-fill"></span>
+      <span class="btn-stack">
+        <span class="btn-main">列印</span>
+        <span class="btn-sub">長按</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- 2. 對話控制列 -->
+  <div class="control-row">
+    <button class="ctrl-btn yes editable-btn" data-id="ctrl1" data-speech="對，是的">對 / 是</button>
+    <button class="ctrl-btn no editable-btn" data-id="ctrl2" data-speech="不是，重來一次">不是/重來</button>
+    <button class="ctrl-btn editable-btn" data-id="ctrl3" data-speech="我還沒說完">還沒說完</button>
+    <button class="ctrl-btn editable-btn" data-id="ctrl4" data-speech="請等一下">等一下</button>
+    <button class="ctrl-btn editable-btn" data-id="ctrl5" data-speech="我累了，先休息">我累了</button>
+    <button class="ctrl-btn editable-btn" data-id="ctrl6" data-speech="沒事，不用擔心">沒事</button>
+    <button class="ctrl-btn editable-btn" data-id="ctrl7" data-speech="謝謝">謝謝</button>
+  </div>
+
+  <!-- 3. 中段三大分類 -->
+  <div class="middle-section">
+    <div class="category">
+      <div class="cat-title">管路與身體</div>
+      <div class="cat-grid">
+        <button class="item-btn editable-btn" data-id="body1" data-speech="鼻胃管不舒服">鼻胃管不適</button>
+        <button class="item-btn editable-btn" data-id="body2" data-speech="嘴巴乾，想沾水">口乾/沾水</button>
+        <button class="item-btn editable-btn" data-id="body3" data-speech="有痰，想抽痰">有痰/抽痰</button>
+        <button class="item-btn editable-btn" data-id="body4" data-speech="有點喘，想咳嗽">喘/想咳嗽</button>
+        <button class="item-btn editable-btn" data-id="body5" data-speech="肚子餓了，或有點脹氣">餓了/脹氣</button>
+        <button class="item-btn editable-btn" data-id="body6" data-speech="我這裡痛">痛</button>
+        <button class="item-btn editable-btn" data-id="body7" data-speech="覺得癢，或有點頭暈">癢 / 頭暈</button>
+        <button class="item-btn editable-btn" data-id="body8" data-speech="我覺得噁心，有點想吐">噁心/想吐</button>
+      </div>
+    </div>
+
+    <div class="category">
+      <div class="cat-title">姿勢與日常</div>
+      <div class="cat-grid">
+        <button class="item-btn editable-btn" data-id="life1" data-speech="請幫我調整床頭高度">調高/低床頭</button>
+        <button class="item-btn editable-btn" data-id="life2" data-speech="請幫我翻身或按摩">翻身/按摩</button>
+        <button class="item-btn editable-btn" data-id="life3" data-speech="我覺得太冷或太熱">太冷/太熱</button>
+        <button class="item-btn editable-btn" data-id="life4" data-speech="我想上廁所或換尿布">廁所/尿布</button>
+        <button class="item-btn editable-btn" data-id="life5" data-speech="請幫我拿眼鏡或平板">拿眼鏡/平板</button>
+        <button class="item-btn editable-btn" data-id="life6" data-speech="請開關燈，或現在太吵了">開關燈/太吵</button>
+        <button class="item-btn editable-btn" data-id="life7" data-speech="請幫我聯絡家人">聯絡家人</button>
+        <button class="item-btn editable-btn" data-id="life8" data-speech="請幫我擦臉或擦汗">擦臉/擦汗</button>
+      </div>
+    </div>
+
+    <div class="category">
+      <div class="cat-title">醫療與眼科</div>
+      <div class="cat-grid">
+        <button class="item-btn editable-btn" data-id="med1" data-speech="我想問主治醫師問題">問主治醫師</button>
+        <button class="item-btn editable-btn" data-id="med2" data-speech="現在吃或打的是什麼藥">現在什麼藥</button>
+        <button class="item-btn editable-btn" data-id="med3" data-speech="請問今天抽血或檢查的數據">抽血/數據</button>
+        <button class="item-btn editable-btn" data-id="med4" data-speech="請問我的血壓和血糖多少">血壓/血糖</button>
+        <button class="item-btn editable-btn" data-id="med5" data-speech="我的眼睛乾或模糊不舒服">眼睛乾/模糊</button>
+        <button class="item-btn editable-btn" data-id="med6" data-speech="請幫我點眼藥水">點眼藥水</button>
+        <button class="item-btn editable-btn" data-id="med7" data-speech="請問復健什麼時候開始">復健時間</button>
+        <button class="item-btn editable-btn" data-id="med8" data-speech="請幫我叫護理師過來">叫護理師</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 底部左字母 (7x4) ＋ 右數字九宮格 (3x4) -->
+  <div class="bottom-section">
+    <div class="alpha-grid" id="alphaGrid"></div>
+    <div class="num-grid">
+      <button class="num-btn" onclick="appendChar('1')">1</button>
+      <button class="num-btn" onclick="appendChar('2')">2</button>
+      <button class="num-btn" onclick="appendChar('3')">3</button>
+      <button class="num-btn" onclick="appendChar('4')">4</button>
+      <button class="num-btn" onclick="appendChar('5')">5</button>
+      <button class="num-btn" onclick="appendChar('6')">6</button>
+      <button class="num-btn" onclick="appendChar('7')">7</button>
+      <button class="num-btn" onclick="appendChar('8')">8</button>
+      <button class="num-btn" onclick="appendChar('9')">9</button>
+      <button class="num-btn zero" onclick="appendChar('0')">0</button>
+      <button class="num-btn" onclick="appendChar('.')">.</button>
+    </div>
+  </div>
+</div>
+
+<!-- A4 橫式列印與匯出預覽視窗 -->
+<div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-label="列印與匯出">
+  <div class="export-card">
+    <div class="export-header">
+      <div class="export-title">紙本溝通板（A4 橫式）</div>
+      <button class="export-close" onclick="closeExportModal()" aria-label="關閉">✕</button>
+    </div>
+    <div class="export-preview-wrap">
+      <img id="exportPreviewImg" class="export-preview-img" alt="A4 橫式溝通板預覽">
+    </div>
+    <div class="export-note">平板可點下方按鈕直接選「列印」、存檔或傳到 LINE；也可長按上方圖片存進相簿。</div>
+    <div class="export-actions">
+      <button class="export-btn primary" onclick="exportFile('pdf')">分享 / 存 PDF</button>
+      <button class="export-btn secondary" onclick="exportFile('jpg')">分享 / 存 JPG</button>
+      <button id="nativePrintBtn" class="export-btn subtle" onclick="nativePrint()">電腦列印</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 偵測 iPad 主畫面獨立開啟模式，補上足夠的頂端留白避開系統模糊漸層
+  if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+    document.body.classList.add('standalone');
+  }
+
+  const isTouchIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  const screenEl = document.getElementById('screen');
+  const alphaGrid = document.getElementById('alphaGrid');
+  const editToggleBtn = document.getElementById('editToggleBtn');
+  const printBtn = document.getElementById('printBtn');
+  const exportModal = document.getElementById('exportModal');
+  const exportPreviewImg = document.getElementById('exportPreviewImg');
+  const nativePrintBtn = document.getElementById('nativePrintBtn');
+
+  if (isTouchIOS) {
+    nativePrintBtn.style.display = 'none';
+  }
+
+  let buffer = '';
+  let isPhraseMode = false;
+  let isEditMode = false;
+  let hintTimer = null;
+  let cachedExport = null;
+
+  // 優先挑選清亮清晰的人聲（優先使用已下載的高音質版）
+  const PREFERRED_VOICES = {
+    'en-US': ['Samantha', 'Ava', 'Nicky', 'Zoe', 'Allison', 'Victoria', 'Google US English', 'Aria', 'Jenny'],
+    'zh-TW': ['Meijia', '美佳', 'Yating', 'HanHan', 'Google 國語']
+  };
+
+  // 英文單字母標準發音對照（避免唸出「大寫」，也避免單獨 A 唸成輕音 uh）
+  const EN_LETTER_MAP = {
+    A: 'eigh', B: 'bee', C: 'see', D: 'dee', E: 'e',
+    F: 'eff', G: 'gee', H: 'aitch', I: 'eye', J: 'jay',
+    K: 'kay', L: 'ell', M: 'em', N: 'en', O: 'oh',
+    P: 'pee', Q: 'cue', R: 'are', S: 'ess', T: 'tee',
+    U: 'you', V: 'vee', W: 'double you', X: 'ex', Y: 'why', Z: 'zee'
+  };
+
+  // 動態產生左側 7x4 字母與空格／退格鍵
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  letters.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'alpha-btn';
+    btn.textContent = ch;
+    btn.onclick = () => appendChar(ch);
+    alphaGrid.appendChild(btn);
+  });
+
+  const spaceBtn = document.createElement('button');
+  spaceBtn.className = 'alpha-func';
+  spaceBtn.textContent = '空格';
+  spaceBtn.onclick = () => appendChar(' ');
+  alphaGrid.appendChild(spaceBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'alpha-func';
+  delBtn.textContent = '⌫ 退格';
+  delBtn.onclick = backspace;
+  alphaGrid.appendChild(delBtn);
+
+  function pickVoice(langCode) {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return null;
+
+    const norm = langCode.toLowerCase();
+    const langVoices = voices.filter(v =>
+      v.lang.replace('_', '-').toLowerCase().startsWith(norm)
+    );
+    const pool = langVoices.length ? langVoices : voices;
+    const prefs = PREFERRED_VOICES[langCode] || [];
+
+    for (const name of prefs) {
+      const enhanced = pool.find(v =>
+        v.name.includes(name) && /enhanced|premium|natural/i.test(v.name)
+      );
+      if (enhanced) return enhanced;
+
+      const standard = pool.find(v => v.name.includes(name));
+      if (standard) return standard;
+    }
+
+    return langVoices.find(v => v.default) || langVoices[0] || null;
+  }
+
+  // 語音朗讀核心：預設模式中數由 zh-TW、英文字母由清亮 en-US 逐字拼讀；asEnglishWord=true 為英文整字朗讀
+  function speak(text, asEnglishWord = false, customRate = null) {
+    if (!text || !text.trim()) return;
+    if (!('speechSynthesis' in window)) return;
+
+    window.speechSynthesis.cancel();
+    const content = text.trim();
+    const segments = [];
+
+    if (asEnglishWord) {
+      segments.push({ lang: 'en-US', text: content.toLowerCase(), rate: customRate ?? 0.95, pitch: 1.08 });
+    } else {
+      const parts = content.match(/[a-zA-Z]+|[^a-zA-Z]+/g) || [];
+      parts.forEach(part => {
+        const trimmed = part.trim();
+        if (!trimmed) return;
+        if (/^[a-zA-Z]+$/.test(trimmed)) {
+          const spelled = trimmed
+            .toUpperCase()
+            .split('')
+            .map(ch => EN_LETTER_MAP[ch] || ch)
+            .join(', ');
+          segments.push({ lang: 'en-US', text: spelled, rate: customRate ?? 0.95, pitch: 1.08 });
+        } else {
+          segments.push({ lang: 'zh-TW', text: trimmed, rate: customRate ?? 0.92, pitch: 1.0 });
+        }
+      });
+    }
+
+    if (!segments.length) return;
+
+    screenEl.classList.add('speaking');
+    segments.forEach((seg, idx) => {
+      const utter = new SpeechSynthesisUtterance(seg.text);
+      utter.lang = seg.lang;
+      utter.rate = seg.rate;
+      utter.pitch = seg.pitch;
+      const voice = pickVoice(seg.lang);
+      if (voice) utter.voice = voice;
+
+      if (idx === segments.length - 1) {
+        utter.onend = () => screenEl.classList.remove('speaking');
+        utter.onerror = () => screenEl.classList.remove('speaking');
+      }
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+
+  // 頂部暫時提示（2.2 秒後自動恢復原本畫面，不覆蓋已拼文字）
+  function showTempHint(msg) {
+    clearTimeout(hintTimer);
+    screenEl.textContent = msg;
+    screenEl.classList.remove('placeholder', 'edit-hint');
+    screenEl.classList.add('temp-hint');
+    hintTimer = setTimeout(() => {
+      screenEl.classList.remove('temp-hint');
+      updateScreen();
+    }, 2200);
+  }
+
+  function updateScreen() {
+    clearTimeout(hintTimer);
+    screenEl.classList.remove('temp-hint');
+
+    if (isEditMode) {
+      screenEl.textContent = '編輯模式：點擊下方任一中文格修改內容，改完按「完成」';
+      screenEl.classList.remove('placeholder');
+      screenEl.classList.add('edit-hint');
+      return;
+    }
+
+    screenEl.classList.remove('edit-hint');
+    if (!buffer) {
+      screenEl.textContent = '點詞彙直接發聲，或點字母拼字';
+      screenEl.classList.add('placeholder');
+    } else {
+      screenEl.textContent = buffer;
+      screenEl.classList.remove('placeholder');
+      screenEl.scrollLeft = screenEl.scrollWidth;
+    }
+  }
+
+  function setEditMode(active) {
+    isEditMode = active;
+    document.body.classList.toggle('edit-mode', isEditMode);
+    editToggleBtn.classList.toggle('editing', isEditMode);
+    editToggleBtn.querySelector('.btn-main').textContent = isEditMode ? '完成' : '編輯';
+    updateScreen();
+  }
+
+  // 長按 2 秒＋進度條通用控制器
+  function initHoldButton(btn, options) {
+    const {
+      duration = 2000,
+      shortTapHint = '',
+      isInstantClick = () => false,
+      onInstantClick = () => {},
+      onComplete = () => {}
+    } = options;
+
+    const fillEl = btn.querySelector('.hold-fill');
+    let timer = null;
+    let holding = false;
+
+    function resetFill(immediate = false) {
+      fillEl.style.transition = immediate ? 'none' : 'width 0.15s ease';
+      fillEl.style.width = '0%';
+    }
+
+    function cancelHold() {
+      if (!holding) return;
+      clearTimeout(timer);
+      timer = null;
+      holding = false;
+      resetFill(false);
+    }
+
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+
+    btn.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (isInstantClick()) {
+        onInstantClick();
+        return;
+      }
+
+      holding = true;
+      fillEl.style.transition = 'none';
+      fillEl.style.width = '0%';
+      void fillEl.offsetWidth;
+      fillEl.style.transition = `width ${duration}ms linear`;
+      fillEl.style.width = '100%';
+
+      timer = setTimeout(() => {
+        timer = null;
+        if (!holding) return;
+        holding = false;
+        resetFill(true);
+        onComplete();
+      }, duration);
+    });
+
+    btn.addEventListener('pointerup', () => {
+      if (!holding) return;
+      clearTimeout(timer);
+      timer = null;
+      holding = false;
+      resetFill(false);
+      if (shortTapHint) showTempHint(shortTapHint);
+    });
+
+    btn.addEventListener('pointerleave', cancelHold);
+    btn.addEventListener('pointercancel', cancelHold);
+  }
+
+  // 綁定「編輯」長按 2 秒（編輯中點一下「完成」即退出）
+  initHoldButton(editToggleBtn, {
+    duration: 2000,
+    shortTapHint: '請長按「編輯」2 秒進入修改',
+    isInstantClick: () => isEditMode,
+    onInstantClick: () => setEditMode(false),
+    onComplete: () => setEditMode(true)
+  });
+
+  // 綁定「列印」長按 2 秒開啟 A4 預覽與 JPG / PDF 匯出視窗
+  initHoldButton(printBtn, {
+    duration: 2000,
+    shortTapHint: '請長按「列印」2 秒產生列印檔（PDF / JPG）',
+    onComplete: () => openExportModal()
+  });
+
+  function sayPhrase(text) {
+    buffer = text;
+    isPhraseMode = true;
+    updateScreen();
+    speak(text);
+  }
+
+  // 每點一個英文字母、數字或小數點，即時唸出該字並加入上方顯示列
+  function appendChar(ch) {
+    if (isEditMode) return;
+    if (isPhraseMode) {
+      buffer = '';
+      isPhraseMode = false;
+    }
+    buffer += ch;
+    updateScreen();
+    if (ch === '.') {
+      speak('點', false, 1.0);
+    } else if (ch !== ' ') {
+      speak(ch, false, 1.0);
+    }
+  }
+
+  function backspace() {
+    if (isEditMode) return;
+    if (isPhraseMode) {
+      buffer = '';
+      isPhraseMode = false;
+    } else {
+      buffer = buffer.slice(0, -1);
+    }
+    updateScreen();
+  }
+
+  function clearBuffer() {
+    if (isEditMode) return;
+    buffer = '';
+    isPhraseMode = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    updateScreen();
+  }
+
+  function speakBuffer() {
+    if (!isEditMode && buffer) speak(buffer, false);
+  }
+
+  function speakEnglishWord() {
+    if (isEditMode || !buffer) return;
+    const hasEnglish = /[a-zA-Z]/.test(buffer);
+    speak(buffer, hasEnglish);
+  }
+
+  // 初始化所有可編輯按鈕（全部 31 格皆可修改，清空即恢復預設）
+  function initEditableButtons() {
+    document.querySelectorAll('.editable-btn').forEach(btn => {
+      const id = btn.dataset.id;
+      btn.dataset.defaultLabel = btn.textContent.trim();
+      btn.dataset.defaultSpeech = btn.dataset.speech || btn.textContent.trim();
+
+      const saved = localStorage.getItem('aac_' + id);
+      btn.textContent = saved || btn.dataset.defaultLabel;
+
+      btn.addEventListener('click', () => {
+        if (isEditMode) {
+          editButton(btn);
+        } else {
+          const currentSaved = localStorage.getItem('aac_' + id);
+          const phraseToSay = currentSaved || btn.dataset.defaultSpeech;
+          if (phraseToSay) sayPhrase(phraseToSay);
+        }
+      });
+
+      // 電腦版可直接按右鍵快速修改
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        editButton(btn);
+      });
+    });
+  }
+
+  function editButton(btn) {
+    const id = btn.dataset.id;
+    const defaultLabel = btn.dataset.defaultLabel;
+    const currentText = localStorage.getItem('aac_' + id) ?? defaultLabel;
+
+    const next = prompt(`請修改此格文字（清空並按確定可恢復預設「${defaultLabel}」）：`, currentText);
+    if (next !== null) {
+      const trimmed = next.trim();
+      if (trimmed && trimmed !== defaultLabel) {
+        localStorage.setItem('aac_' + id, trimmed);
+        btn.textContent = trimmed;
+      } else {
+        localStorage.removeItem('aac_' + id);
+        btn.textContent = defaultLabel;
+      }
+    }
+  }
+
+  /* =========================================================
+     離線高解析度 A4 橫式紙本渲染（三區無外框左右齊平 → JPG & PDF）
+     ========================================================= */
+  function strokeRoundRect(ctx, x, y, w, h, r, lineWidth) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = '#000000';
+    ctx.stroke();
+  }
+
+  function drawCellText(ctx, text, cx, cy, maxWidth, baseSize) {
+    const fontFamily = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#000000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    let size = baseSize;
+    const minSingle = Math.max(26, Math.floor(baseSize * 0.62));
+    ctx.font = `800 ${size}px ${fontFamily}`;
+
+    while (ctx.measureText(text).width > maxWidth && size > minSingle) {
+      size -= 2;
+      ctx.font = `800 ${size}px ${fontFamily}`;
+    }
+
+    if (ctx.measureText(text).width <= maxWidth || text.length < 4) {
+      ctx.fillText(text, cx, cy);
+      return;
+    }
+
+    const mid = Math.ceil(text.length / 2);
+    const line1 = text.slice(0, mid);
+    const line2 = text.slice(mid);
+    let twoLineSize = Math.floor(baseSize * 0.72);
+    ctx.font = `800 ${twoLineSize}px ${fontFamily}`;
+    while (
+      Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) > maxWidth &&
+      twoLineSize > 22
+    ) {
+      twoLineSize -= 2;
+      ctx.font = `800 ${twoLineSize}px ${fontFamily}`;
+    }
+    const lineGap = twoLineSize * 1.15;
+    ctx.fillText(line1, cx, cy - lineGap / 2);
+    ctx.fillText(line2, cx, cy + lineGap / 2);
+  }
+
+  function generateBoardJpeg() {
+    const W = 2480;
+    const H = 1754;
+    const M = 70;
+    const CW = W - M * 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // 1. 頂部對話控制列（7 格）
+    const ctrlBtns = Array.from(document.querySelectorAll('.control-row .ctrl-btn'));
+    const ctrlY = M;
+    const ctrlH = 165;
+    const ctrlGap = 16;
+    const ctrlW = (CW - ctrlGap * 6) / 7;
+
+    ctrlBtns.forEach((btn, i) => {
+      const x = M + i * (ctrlW + ctrlGap);
+      const lw = (btn.classList.contains('yes') || btn.classList.contains('no')) ? 6 : 4;
+      strokeRoundRect(ctx, x, ctrlY, ctrlW, ctrlH, 14, lw);
+      drawCellText(ctx, btn.textContent.trim(), x + ctrlW / 2, ctrlY + ctrlH / 2, ctrlW - 24, 54);
+    });
+
+    // 2. 中段三大分類（無外框，與上下左右齊平，以標題與底線區隔）
+    const catEls = Array.from(document.querySelectorAll('.middle-section .category'));
+    const midY = ctrlY + ctrlH + 24;
+    const midH = 688;
+    const catGap = 32;
+    const catW = (CW - catGap * 2) / 3;
+
+    catEls.forEach((catEl, cIdx) => {
+      const cx = M + cIdx * (catW + catGap);
+      const title = catEl.querySelector('.cat-title').textContent.trim();
+      const titleH = 58;
+      drawCellText(ctx, title, cx + catW / 2, midY + titleH / 2 - 2, catW - 16, 42);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, midY + titleH);
+      ctx.lineTo(cx + catW, midY + titleH);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      const items = Array.from(catEl.querySelectorAll('.item-btn'));
+      const gapX = 14;
+      const gapY = 14;
+      const gridY = midY + titleH + 14;
+      const gridH = midH - titleH - 14;
+      const itemW = (catW - gapX) / 2;
+      const itemH = (gridH - gapY * 3) / 4;
+
+      items.forEach((item, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const ix = cx + col * (itemW + gapX);
+        const iy = gridY + row * (itemH + gapY);
+        strokeRoundRect(ctx, ix, iy, itemW, itemH, 12, 3);
+        drawCellText(ctx, item.textContent.trim(), ix + itemW / 2, iy + itemH / 2, itemW - 22, 50);
+      });
+    });
+
+    // 3. 底部區域分隔線
+    const divY = midY + midH + 22;
+    ctx.beginPath();
+    ctx.moveTo(M, divY);
+    ctx.lineTo(W - M, divY);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#000000';
+    ctx.stroke();
+
+    // 4. 底部左字母 (7x4) ＋ 右數字九宮格 (3x4)
+    const botY = divY + 18;
+    const botH = (H - M) - botY;
+    const keyGap = 14;
+    const sectionGap = 32;
+    const keyW = (CW - keyGap * 8 - sectionGap) / 10;
+    const rowGap = 14;
+    const rowH = (botH - rowGap * 3) / 4;
+
+    letters.forEach((ch, idx) => {
+      const row = Math.floor(idx / 7);
+      const col = idx % 7;
+      const x = M + col * (keyW + keyGap);
+      const y = botY + row * (rowH + rowGap);
+      strokeRoundRect(ctx, x, y, keyW, rowH, 14, 4);
+      drawCellText(ctx, ch, x + keyW / 2, y + rowH / 2, keyW - 16, 92);
+    });
+
+    const funcY = botY + 3 * (rowH + rowGap);
+    const spaceX = M + 5 * (keyW + keyGap);
+    const delX = M + 6 * (keyW + keyGap);
+
+    strokeRoundRect(ctx, spaceX, funcY, keyW, rowH, 14, 4);
+    drawCellText(ctx, '空格', spaceX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
+
+    strokeRoundRect(ctx, delX, funcY, keyW, rowH, 14, 4);
+    drawCellText(ctx, '退格', delX + keyW / 2, funcY + rowH / 2, keyW - 18, 52);
+
+    const numStartX = M + 7 * keyW + 6 * keyGap + sectionGap;
+    const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    nums.forEach((n, idx) => {
+      const row = Math.floor(idx / 3);
+      const col = idx % 3;
+      const x = numStartX + col * (keyW + keyGap);
+      const y = botY + row * (rowH + rowGap);
+      strokeRoundRect(ctx, x, y, keyW, rowH, 14, 4);
+      drawCellText(ctx, n, x + keyW / 2, y + rowH / 2, keyW - 16, 92);
+    });
+
+    const zeroW = keyW * 2 + keyGap;
+    strokeRoundRect(ctx, numStartX, funcY, zeroW, rowH, 14, 4);
+    drawCellText(ctx, '0', numStartX + zeroW / 2, funcY + rowH / 2, zeroW - 24, 92);
+
+    const dotX = numStartX + 2 * (keyW + keyGap);
+    strokeRoundRect(ctx, dotX, funcY, keyW, rowH, 14, 4);
+    drawCellText(ctx, '.', dotX + keyW / 2, funcY + rowH / 2 - 4, keyW - 16, 96);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
+    return { dataUrl, width: W, height: H };
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1];
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  // 純原生封裝 A4 橫式單頁 PDF（無需外部套件）
+  function buildPdfBlobFromJpeg(jpegBytes, imgW, imgH) {
+    const enc = new TextEncoder();
+    const pageW = 841.89;
+    const pageH = 595.28;
+    const contentBytes = enc.encode(`q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`);
+
+    const chunks = [];
+    let offset = 0;
+    const offsets = [0];
+
+    function pushBytes(arr) {
+      chunks.push(arr);
+      offset += arr.length;
+    }
+    function pushStr(str) {
+      pushBytes(enc.encode(str));
+    }
+
+    pushStr('%PDF-1.4\n');
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+    offsets.push(offset);
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    offsets.push(offset);
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    offsets.push(offset);
+    pushStr(
+      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+      `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+    );
+
+    offsets.push(offset);
+    pushStr(
+      `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+    );
+    pushBytes(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+
+    offsets.push(offset);
+    pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushStr('endstream\nendobj\n');
+
+    const xrefOffset = offset;
+    pushStr(`xref\n0 ${offsets.length}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let i = 1; i < offsets.length; i++) {
+      pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+    const merged = new Uint8Array(offset);
+    let pos = 0;
+    for (const c of chunks) {
+      merged.set(c, pos);
+      pos += c.length;
+    }
+    return new Blob([merged], { type: 'application/pdf' });
+  }
+
+  function openExportModal() {
+    if (isEditMode) setEditMode(false);
+    const { dataUrl, width, height } = generateBoardJpeg();
+    const jpegBytes = dataUrlToUint8Array(dataUrl);
+    cachedExport = {
+      dataUrl,
+      jpgBlob: new Blob([jpegBytes], { type: 'image/jpeg' }),
+      pdfBlob: buildPdfBlobFromJpeg(jpegBytes, width, height)
+    };
+    exportPreviewImg.src = dataUrl;
+    exportModal.classList.add('open');
+  }
+
+  function closeExportModal() {
+    exportModal.classList.remove('open');
+  }
+
+  exportModal.addEventListener('click', (e) => {
+    if (e.target === exportModal) closeExportModal();
+  });
+
+  async function exportFile(type) {
+    if (!cachedExport) return;
+    const isPdf = type === 'pdf';
+    const blob = isPdf ? cachedExport.pdfBlob : cachedExport.jpgBlob;
+    const filename = isPdf ? '溝通板.pdf' : '溝通板.jpg';
+    const mime = isPdf ? 'application/pdf' : 'image/jpeg';
+
+    // iPad / iPhone 優先呼叫系統分享選單（可直接選「列印」、存相簿、存檔案或傳 LINE）
+    if (isTouchIOS && navigator.share && navigator.canShare) {
+      try {
+        const file = new File([blob], filename, { type: mime });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '溝通板' });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    // 電腦版或瀏覽器不支援檔案分享時，直接下載檔案
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function nativePrint() {
+    closeExportModal();
+    setTimeout(() => window.print(), 80);
+  }
+
+  initEditableButtons();
+</script>
+</body>
+</html>
