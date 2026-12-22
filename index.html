@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="溝通板">
 <meta name="theme-color" content="#eef1f5">
 
-<!-- 瀏覽器分頁小圖示與 iPad 主畫面 App 圖示 -->
+<!-- 瀏覽器分頁小圖示與主畫面 App 圖示 -->
 <link rel="icon" type="image/png" href="./logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
 
-<title>iPad 互動發聲溝通板</title>
+<title>互動發聲溝通板</title>
 <style>
   @page {
     size: landscape;
@@ -388,6 +388,160 @@
     box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.55);
   }
 
+  /* =========================================================
+     手機直式響應式版面（不影響 iPad 與電腦）
+     ========================================================= */
+  @media (max-width: 768px) {
+    html, body {
+      height: auto;
+      min-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .app {
+      height: auto;
+      min-height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) 10px;
+      gap: 10px;
+    }
+
+    @media (display-mode: standalone) {
+      .app {
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+    }
+    body.standalone .app {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    /* 頂部顯示與功能列置頂，自動拆成兩排 */
+    .display-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      height: auto;
+      flex-wrap: wrap;
+      padding: 6px 0 8px;
+      margin: -6px 0 0;
+      gap: 6px;
+    }
+
+    .app-logo {
+      height: 44px;
+      width: 44px;
+    }
+
+    .display-screen {
+      height: 44px;
+      flex: 1 1 calc(100% - 56px);
+      min-width: 0;
+      font-size: 20px;
+      padding: 0 10px;
+    }
+
+    .display-screen.placeholder,
+    .display-screen.edit-hint,
+    .display-screen.temp-hint {
+      font-size: 14px;
+    }
+
+    .action-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 4px 6px;
+      font-size: 14px;
+      gap: 3px;
+    }
+
+    .btn-outline {
+      min-width: 52px;
+      padding: 2px 6px;
+    }
+
+    .btn-main {
+      font-size: 13px;
+    }
+
+    .btn-sub {
+      font-size: 10px;
+    }
+
+    /* 對話控制列：6 欄網格（上排 2 大格、中排 3 格、下排 2 格） */
+    .control-row {
+      height: auto;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      min-height: 48px;
+      font-size: 18px;
+      padding: 6px 4px;
+      grid-column: span 2;
+    }
+
+    .ctrl-btn:nth-child(1),
+    .ctrl-btn:nth-child(2),
+    .ctrl-btn:nth-child(6),
+    .ctrl-btn:nth-child(7) {
+      grid-column: span 3;
+    }
+
+    /* 中段三大分類改為單欄直排，每區內維持 2 欄 */
+    .middle-section {
+      grid-template-columns: 1fr;
+      flex: none;
+      gap: 14px;
+      margin-top: 2px;
+    }
+
+    .cat-title {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .item-btn {
+      min-height: 52px;
+      font-size: 19px;
+      padding: 8px 6px;
+    }
+
+    /* 底部字母與數字上下分區 */
+    .bottom-section {
+      grid-template-columns: 1fr;
+      flex: none;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .alpha-grid {
+      gap: 5px;
+    }
+
+    .alpha-btn {
+      min-height: 48px;
+      font-size: 23px;
+    }
+
+    .alpha-func {
+      min-height: 48px;
+      font-size: 13px;
+      padding: 2px;
+    }
+
+    .num-grid {
+      gap: 6px;
+    }
+
+    .num-btn {
+      min-height: 52px;
+      font-size: 26px;
+    }
+  }
+
   /* 匯出與列印預覽視窗 */
   .export-modal {
     position: fixed;
@@ -454,7 +608,7 @@
     overflow: hidden;
   }
 
-  /* 允許在 iPad 上長按圖片直接儲存到相簿 */
+  /* 允許在行動裝置上長按圖片直接儲存到相簿 */
   .export-preview-img {
     max-width: 100%;
     max-height: 56dvh;
@@ -538,11 +692,14 @@
     .control-row {
       height: 14mm;
       gap: 5px;
+      grid-template-columns: repeat(7, 1fr) !important;
     }
 
     .ctrl-btn,
     .ctrl-btn.yes,
     .ctrl-btn.no {
+      grid-column: span 1 !important;
+      min-height: 0 !important;
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
@@ -557,6 +714,7 @@
     }
 
     .middle-section {
+      grid-template-columns: repeat(3, 1fr) !important;
       gap: 10px;
       margin-top: 2px;
     }
@@ -576,6 +734,7 @@
     }
 
     .item-btn {
+      min-height: 0 !important;
       background: transparent !important;
       color: #000000 !important;
       border: 1.5px solid #000000 !important;
@@ -585,6 +744,7 @@
     }
 
     .bottom-section {
+      grid-template-columns: 7fr 3fr !important;
       border-top: 2px solid #000000 !important;
       padding-top: 6px;
       margin-top: 2px;
@@ -593,6 +753,7 @@
 
     .alpha-btn,
     .num-btn {
+      min-height: 0 !important;
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
@@ -601,6 +762,7 @@
     }
 
     .alpha-func {
+      min-height: 0 !important;
       background: transparent !important;
       color: #000000 !important;
       border: 2px solid #000000 !important;
@@ -736,7 +898,7 @@
     <div class="export-preview-wrap">
       <img id="exportPreviewImg" class="export-preview-img" alt="A4 橫式溝通板預覽">
     </div>
-    <div class="export-note">平板可點下方按鈕直接選「列印」、存檔或傳到 LINE；也可長按上方圖片存進相簿。</div>
+    <div class="export-note">平板或手機可點下方按鈕直接選「列印」、存檔或傳到 LINE；也可長按上方圖片存進相簿。</div>
     <div class="export-actions">
       <button class="export-btn primary" onclick="exportFile('pdf')">分享 / 存 PDF</button>
       <button class="export-btn secondary" onclick="exportFile('jpg')">分享 / 存 JPG</button>
@@ -746,7 +908,7 @@
 </div>
 
 <script>
-  // 偵測 iPad 主畫面獨立開啟模式，補上足夠的頂端留白避開系統模糊漸層
+  // 偵測主畫面獨立開啟模式，補上足夠的頂端留白避開系統模糊漸層
   if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
     document.body.classList.add('standalone');
   }
@@ -778,7 +940,7 @@
     'zh-TW': ['Meijia', '美佳', 'Yating', 'HanHan', 'Google 國語']
   };
 
-  // 英文單字母標準發音對照（避免唸出「大寫」，也避免單獨 A 唸成輕音 uh）
+  // 英文單字母標準發音對照（A 用 eigh 確保 iPad 唸出標準 /eɪ/）
   const EN_LETTER_MAP = {
     A: 'eigh', B: 'bee', C: 'see', D: 'dee', E: 'e',
     F: 'eff', G: 'gee', H: 'aitch', I: 'eye', J: 'jay',
